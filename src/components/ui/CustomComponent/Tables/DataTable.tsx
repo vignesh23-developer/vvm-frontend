@@ -1,5 +1,5 @@
 // DataTable.jsx
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import * as XLSX from 'xlsx'
 import TableHeader from './TableHeader'
 import AdvancedFilters from './AdvancedFilters'
@@ -84,6 +84,7 @@ interface DataTableProps<T extends RowData = RowData> {
   allowRefresh?: boolean
   isPagination?: boolean
   isFilter?: boolean
+  filterServerData?: boolean
   isHeader?: boolean
   defaultVisibleColumns?: string[]
   initialSort?: SortConfig
@@ -414,6 +415,7 @@ const DataTable = <T extends RowData = RowData>({
   allowRefresh = true,
   isPagination = true,
   isFilter = true,
+  filterServerData = false,
   isHeader = true,
   defaultVisibleColumns = [],
   initialSort = { field: '', direction: 'asc' },
@@ -513,6 +515,7 @@ const DataTable = <T extends RowData = RowData>({
 
   // Flag to track if we need to reload data
   const [shouldReload, setShouldReload] = useState<boolean>(true)
+  const previousReloadKey = useRef(reloadKey)
 
   // Get visible columns
   const visibleColumns = useMemo(() => columns.filter(col => col.visible !== false), [columns])
@@ -535,20 +538,30 @@ const DataTable = <T extends RowData = RowData>({
   // Check if any actions would be visible for this table
   const hasVisibleActions = useCallback(() => actions.some(action => action.isVisible !== false), [actions])
 
+
   const applyFiltersAndSort = useCallback(
-    (dataArray: T[] | undefined | null, currentFilters: Record<string, string>, field?: string, direction: 'asc' | 'desc' = 'asc') => {
+    (
+      dataArray: T[] | undefined | null,
+      currentFilters: Record<string, string>,
+      field?: string,
+      direction: 'asc' | 'desc' = 'asc',
+    ) => {
       const safeData = Array.isArray(dataArray) ? dataArray : []
       let filteredData = [...safeData]
 
-      if (Object.keys(currentFilters)?.length > 0) {
+      if (Object.keys(currentFilters).length > 0) {
         filteredData = filteredData.filter(item => {
           return Object.entries(currentFilters).every(([filterField, filterValue]) => {
             if (!filterValue.trim()) return true
+
             const itemValue = (item as Record<string, unknown>)[filterField]
+
             if (itemValue === undefined || itemValue === null) return false
+
             return String(itemValue).toLowerCase().includes(filterValue.toLowerCase())
           })
         })
+
         setFiltersActive(true)
       } else {
         setFiltersActive(false)
@@ -564,24 +577,32 @@ const DataTable = <T extends RowData = RowData>({
 
           if (normalizedA < normalizedB) return direction === 'asc' ? -1 : 1
           if (normalizedA > normalizedB) return direction === 'asc' ? 1 : -1
+
           return 0
         })
       }
 
-      // Only update totals/pages when operating in client-side mode.
+      // Update totals only in normal client-side mode.
       if (!isServerSide) {
         setTotalItems(filteredData.length)
-        const pages = currentPageSize > 0 ? Math.ceil(filteredData.length / currentPageSize) : 0
+
+        const pages = currentPageSize > 0
+          ? Math.ceil(filteredData.length / currentPageSize)
+          : 0
+
         setTotalPages(pages)
       }
 
       setDisplayData(filteredData)
     },
-    [currentPageSize, page, isServerSide],
+    [currentPageSize, isServerSide],
   )
+
+
 
   const loadData = useCallback(async () => {
     setLoading(true)
+
     try {
       const result = await fetchData()
       const rows = result?.data ?? []
@@ -589,67 +610,81 @@ const DataTable = <T extends RowData = RowData>({
       setAllData(rows)
       setError(undefined)
 
-      // If fetcher returned totalItems, treat as server-side pagination and use those totals
       if (result && typeof result.totalItems === 'number') {
         setIsServerSide(true)
         setTotalItems(result.totalItems)
-        const pages = currentPageSize > 0 ? Math.ceil(result.totalItems / currentPageSize) : 0
-        setTotalPages(typeof totalPageData === 'number' ? totalPageData : pages)
 
-        // Server returns already-paged rows (or server-managed filtering). Do not re-filter/slice.
-        setDisplayData(rows)
+        const pages = currentPageSize > 0
+          ? Math.ceil(result.totalItems / currentPageSize)
+          : 0
+
+        setTotalPages(typeof totalPageData === 'number' ? totalPageData : pages)
       } else if (typeof totalItemsData === 'number') {
-        // Parent-provided totals -> server-side behavior
         setIsServerSide(true)
         setTotalItems(totalItemsData)
-        const pages = currentPageSize > 0 ? Math.ceil(totalItemsData / currentPageSize) : 0
+
+        const pages = currentPageSize > 0
+          ? Math.ceil(totalItemsData / currentPageSize)
+          : 0
+
         setTotalPages(typeof totalPageData === 'number' ? totalPageData : pages)
-        setDisplayData(rows)
       } else {
-        // Client-side mode: apply filters/sort and compute totals from full dataset
         setIsServerSide(false)
-        applyFiltersAndSort(rows, filters, sortField, sortDirection)
       }
     } catch (err) {
-      const errorInstance = err instanceof Error ? err : new Error('Error loading data')
+      const errorInstance = err instanceof Error
+        ? err
+        : new Error('Error loading data')
+
       setError(errorInstance.message)
+
       if (onError) {
         onError(errorInstance)
       }
     } finally {
       setLoading(false)
     }
-  }, [applyFiltersAndSort, fetchData, filters, onError, sortDirection, sortField, currentPageSize, totalPageData, totalItemsData])
+  }, [
+    fetchData,
+    onError,
+    currentPageSize,
+    totalPageData,
+    totalItemsData,
+  ])
+
+
 
   useEffect(() => {
-    if (!shouldReload) {
-      return
+    if (isServerSide && !filterServerData) {
+      setDisplayData(allData)
+    } else {
+      applyFiltersAndSort(allData, filters, sortField, sortDirection)
     }
+  }, [
+    applyFiltersAndSort,
+    allData,
+    filters,
+    sortField,
+    sortDirection,
+    currentPageSize,
+    isServerSide,
+    filterServerData,
+  ])
 
-    void (async () => {
-      await loadData()
-      setShouldReload(false)
-    })()
-  }, [loadData, shouldReload])
-
-  useEffect(() => {
-    if (typeof reloadKey === 'undefined') return
-    setShouldReload(true)
-  }, [reloadKey])
 
   // Sync external pageSize prop with internal state
   useEffect(() => {
     setCurrentPageSize(pageSize)
   }, [pageSize])
 
-  useEffect(() => {
-    if (isServerSide) {
-      // When server-side, server is responsible for filtering/paging — just reflect rows
-      setDisplayData(allData)
-    } else {
-      applyFiltersAndSort(allData, filters, sortField, sortDirection)
-    }
-  }, [applyFiltersAndSort, allData, filters, sortField, sortDirection, currentPageSize])
+  // useEffect(() => {
+  //   if (isServerSide) {
+  //     // When server-side, server is responsible for filtering/paging — just reflect rows
+  //     setDisplayData(allData)
+  //   } else {
+  //     applyFiltersAndSort(allData, filters, sortField, sortDirection)
+  //   }
+  // }, [applyFiltersAndSort, allData, filters, sortField, sortDirection, currentPageSize])
 
   useEffect(() => {
     if (displayData?.length > 0) {
@@ -665,6 +700,26 @@ const DataTable = <T extends RowData = RowData>({
       setData([])
     }
   }, [currentPageSize, displayData, page, isPagination, isServerSide])
+
+  // Initial load and manual reload
+  useEffect(() => {
+    if (shouldReload) {
+      loadData()
+      setShouldReload(false)
+    }
+  }, [shouldReload, loadData])
+
+  // Reload when parent reloadKey changes
+  useEffect(() => {
+    if (previousReloadKey.current !== reloadKey) {
+      previousReloadKey.current = reloadKey
+
+      if (typeof reloadKey !== 'undefined') {
+        setShouldReload(true)
+      }
+    }
+  }, [reloadKey])
+
 
   // Handle sorting
   const handleSort = (field: string) => {
@@ -764,7 +819,6 @@ const DataTable = <T extends RowData = RowData>({
         }
       }
 
-      setShouldReload(true)
       await loadData()
     } catch (err) {
       console.warn('DataTable: refresh failed', err)

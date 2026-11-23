@@ -119,14 +119,13 @@ export default function UserManagementPage() {
           fetchData={fetchUsersForTable}
           reloadKey={users}
           loading={isLoading}
+          filterServerData={true}
           allowExport
           allowGrouping
           allowRefresh
           onRefresh={handleRefreshUsers}
           initialPage={page}
           pageSize={limit}
-          totalItemsData={total}
-          totalPageData={Math.ceil(total / limit)}
           pageSizeOptions={[5, 10, 25, 50, 100]}
           setPage={setPage}
           setCurrentPageSize={setLimit}
