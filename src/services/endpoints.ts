@@ -146,6 +146,7 @@ export const appEndpoints = {
   createAd: '/ads',
   getAllAds: '/ads',
   getAdByID: (adId: string) => `/ads/${adId}`,
+  generateAdImage: (adId: string) => `/ads/${adId}/generate-image`,
   updateAd: (adId: string) => `/ads/${adId}`,
   deleteAd: (adId: string) => `/ads/${adId}`,
   getAllAdsCategories: '/master/ads-category',

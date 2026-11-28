@@ -56,17 +56,42 @@ export async function onAddAdImages(
   }
 }
 
-export async function getAdImages(adId: string): Promise<any> {
+export async function generateAdImage(adId: string): Promise<any> {
   try {
-    const response = await getMethod(appEndpoints.getAdImages(adId))
+    const response = await postMethod(
+      appEndpoints.generateAdImage(adId),
+      {},
+    )
+
     return {
       success: !response.error,
       error: response.error,
-      message: response.message,
+      message: response.message || 'AI image generated successfully',
       data: response.data,
     }
   } catch (e) {
     return {
+      success: false,
+      error: true,
+      message: 'Unable to generate AI image. Please try again.',
+      data: null,
+    }
+  }
+}
+
+export async function getAdImages(adId: string): Promise<any> {
+  try {
+    const response = await getMethod(appEndpoints.getAdImages(adId))
+
+    return {
+      success: !response.error,
+      error: response.error,
+      message: response.message || 'Images fetched successfully',
+      data: response.data,
+    }
+  } catch (e) {
+    return {
+      success: false,
       error: true,
       message: 'Something went wrong while fetching ad images',
       data: null,

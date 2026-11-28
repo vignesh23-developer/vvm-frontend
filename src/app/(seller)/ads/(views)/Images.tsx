@@ -1,10 +1,30 @@
 'use client'
 
 import React, { useState, useRef, useEffect, useTransition, forwardRef, useImperativeHandle } from 'react'
-import { Upload, Trash2, CheckCircle, Image as ImageIcon, Film, Star, Link as LinkIcon, AlertCircle, Info, Play, X, GripVertical } from 'lucide-react'
+import {
+  Upload,
+  Trash2,
+  CheckCircle,
+  Image as ImageIcon,
+  Film,
+  Star,
+  Link as LinkIcon,
+  AlertCircle,
+  Info,
+  Play,
+  X,
+  GripVertical,
+  Sparkles,
+} from 'lucide-react'
 import toast from 'react-hot-toast'
 import Button from '@/components/ui/CustomComponent/Button/Button'
-import { onAddAdImages, getAdImages, updateAdImage, deleteAdImage } from '../(action)/ads_action'
+import {
+  onAddAdImages,
+  getAdImages,
+  updateAdImage,
+  deleteAdImage,
+  generateAdImage,
+} from '../(action)/ads_action'
 import { useParams } from 'next/navigation'
 import { ResponseDTO } from '@/components/dto/response_dto'
 
@@ -39,6 +59,14 @@ const AdsImages = forwardRef<UploadImagesRef, Step5UploadImagesProps>(
     const [items, setItems] = useState<MediaItem[]>([])
     const [ispending, startTransition] = useTransition()
     const [isSubmitted, setIsSubmitted] = useState(false)
+    const [isGeneratingAI, setIsGeneratingAI] = useState(false)
+
+    const [generatedImage, setGeneratedImage] = useState<{
+      file: File
+      preview: string
+      disclaimer?: string
+    } | null>(null)
+
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     // Fetch images for edit mode
@@ -129,6 +157,153 @@ const AdsImages = forwardRef<UploadImagesRef, Step5UploadImagesProps>(
         })
       }
     }, [])
+
+    // ----------------------------------------------------------------------
+    // AI IMAGE GENERATION
+    // ----------------------------------------------------------------------
+
+    const handleGenerateAIImage = async () => {
+      if (!adId) {
+        toast.error('Please save Ad details before generating an image.')
+        return
+      }
+
+      if (items.length >= 5) {
+        toast.error('Maximum 5 media items allowed. Remove an item first.')
+        return
+      }
+
+      if (isGeneratingAI) return
+
+      setIsGeneratingAI(true)
+
+      try {
+        const res = await generateAdImage(adId)
+
+        if (!res || res.error || !res.success) {
+          throw new Error(res?.message || 'AI image generation failed.')
+        }
+
+        // Support both direct and nested API response structures.
+        let payload = res.data
+        if (payload?.data) payload = payload.data
+
+        const base64 = payload?.imageBase64
+
+        if (!base64) {
+          throw new Error('Generated image data was not received from the server.')
+        }
+
+        const cleanBase64 = base64.replace(/^data:image\/\w+;base64,/, '')
+        const binary = atob(cleanBase64)
+        const bytes = new Uint8Array(binary.length)
+
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i)
+        }
+
+        const originalBlob = new Blob([bytes], {
+          type: payload.mimeType || 'image/png',
+        })
+
+        // Convert to compressed JPEG to fit the existing 3MB image limit.
+        const bitmap = await createImageBitmap(originalBlob)
+        const maxDimension = 1536
+        const scale = Math.min(
+          1,
+          maxDimension / Math.max(bitmap.width, bitmap.height),
+        )
+
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(bitmap.width * scale)
+        canvas.height = Math.round(bitmap.height * scale)
+
+        const context = canvas.getContext('2d')
+        if (!context) {
+          bitmap.close()
+          throw new Error('Unable to process the generated image.')
+        }
+
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+        bitmap.close()
+
+        const compressedBlob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob(
+            blob => {
+              if (blob) resolve(blob)
+              else reject(new Error('Unable to compress generated image.'))
+            },
+            'image/jpeg',
+            0.82,
+          )
+        })
+
+        if (compressedBlob.size > 3 * 1024 * 1024) {
+          throw new Error('Generated image exceeds the 3MB upload limit.')
+        }
+
+        const file = new File(
+          [compressedBlob],
+          `ai-ad-${adId}-${Date.now()}.jpg`,
+          { type: 'image/jpeg' },
+        )
+
+        const preview = URL.createObjectURL(file)
+
+        // Release any previously generated preview.
+        setGeneratedImage(previous => {
+          if (previous?.preview) URL.revokeObjectURL(previous.preview)
+
+          return {
+            file,
+            preview,
+            disclaimer: payload.disclaimer,
+          }
+        })
+
+        toast.success('AI image generated successfully!')
+      } catch (error: any) {
+        console.error('AI image generation error:', error)
+        toast.error(error.message || 'Unable to generate AI image.')
+      } finally {
+        setIsGeneratingAI(false)
+      }
+    }
+
+    const handleUseAIImage = () => {
+      if (!generatedImage) return
+
+      if (items.length >= 5) {
+        toast.error('Maximum 5 media items allowed.')
+        return
+      }
+
+      const hasPrimary = items.some(item => item.isPrimary)
+
+      const newItem: MediaItem = {
+        id: `ai-${Date.now()}`,
+        file: generatedImage.file,
+        title: 'AI Generated Image',
+        type: 'IMAGE',
+        isPrimary: !hasPrimary,
+        filename: generatedImage.file.name,
+        file_size: generatedImage.file.size,
+        preview: generatedImage.preview,
+      }
+
+      setItems(prev => [...prev, newItem])
+      setGeneratedImage(null)
+
+      toast.success('AI image added. Save to upload it.')
+    }
+
+    const handleDiscardAIImage = () => {
+      if (generatedImage?.preview) {
+        URL.revokeObjectURL(generatedImage.preview)
+      }
+
+      setGeneratedImage(null)
+    }
 
     // ----------------------------------------------------------------------
     // MEDIA LOGIC (Images & Videos)
@@ -532,8 +707,8 @@ const AdsImages = forwardRef<UploadImagesRef, Step5UploadImagesProps>(
           <button
             onClick={() => setActiveTab('media')}
             className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${activeTab === 'media'
-                ? 'bg-white text-[#2a1407] shadow-sm ring-1 ring-black/5'
-                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
+              ? 'bg-white text-[#2a1407] shadow-sm ring-1 ring-black/5'
+              : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
               }`}
           >
             <ImageIcon size={18} />
@@ -562,6 +737,86 @@ const AdsImages = forwardRef<UploadImagesRef, Step5UploadImagesProps>(
           {/* MEDIA TAB (Images + Local Video) */}
           {activeTab === 'media' && (
             <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              {/* AI IMAGE GENERATION */}
+              <div className="rounded-2xl border border-[#2a1407]/15 bg-[#2a1407]/[0.03] p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                      <Sparkles size={19} className="text-[#2a1407]" />
+                      Generate Image with AI
+                    </h3>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Generate an image using your saved Ad details.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleGenerateAIImage}
+                    disabled={isGeneratingAI || items.length >= 5}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2a1407] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3d1e0b] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  >
+                    <Sparkles size={17} />
+                    {isGeneratingAI ? 'Generating Image...' : 'Generate with AI'}
+                  </button>
+                </div>
+
+                {isGeneratingAI && (
+                  <div className="flex items-center gap-3 rounded-xl bg-white border border-gray-200 p-4">
+                    <div className="h-5 w-5 rounded-full border-2 border-[#2a1407] border-t-transparent animate-spin" />
+                    <p className="text-sm text-gray-600">
+                      AI is generating your Ad image. Please wait...
+                    </p>
+                  </div>
+                )}
+
+                {generatedImage && (
+                  <div className="rounded-xl bg-white border border-gray-200 p-4 space-y-4">
+                    <div>
+                      <h4 className="font-semibold text-gray-900">
+                        Generated Image Preview
+                      </h4>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Review the image before adding it to your Ad.
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl overflow-hidden bg-gray-50 border border-gray-100">
+                      <img
+                        src={generatedImage.preview}
+                        alt="AI generated Ad preview"
+                        className="w-full max-h-[400px] object-contain"
+                      />
+                    </div>
+
+                    {generatedImage.disclaimer && (
+                      <p className="text-xs text-gray-500">
+                        {generatedImage.disclaimer}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        onClick={handleUseAIImage}
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#2a1407] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#3d1e0b]"
+                      >
+                        <CheckCircle size={16} />
+                        Use Image
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleDiscardAIImage}
+                        className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                      >
+                        <X size={16} />
+                        Discard
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
               {/* Dropzone */}
               {imageItems.length + localVideoItems.length < 5 ? (
                 <div
