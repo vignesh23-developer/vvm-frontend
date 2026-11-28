@@ -28,6 +28,8 @@ import {
 import { useParams } from 'next/navigation'
 import { ResponseDTO } from '@/components/dto/response_dto'
 
+const AI_IMAGE_GENERATION_ENABLED = false
+
 interface Step5UploadImagesProps {
   adId: string
   onUploaded: () => void
@@ -163,6 +165,7 @@ const AdsImages = forwardRef<UploadImagesRef, Step5UploadImagesProps>(
     // ----------------------------------------------------------------------
 
     const handleGenerateAIImage = async () => {
+      if (!AI_IMAGE_GENERATION_ENABLED) return
       if (!adId) {
         toast.error('Please save Ad details before generating an image.')
         return
@@ -746,18 +749,18 @@ const AdsImages = forwardRef<UploadImagesRef, Step5UploadImagesProps>(
                       Generate Image with AI
                     </h3>
                     <p className="text-sm text-gray-500 mt-1">
-                      Generate an image using your saved Ad details.
+                      AI image generation is temporarily unavailable. Coming soon.
                     </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={handleGenerateAIImage}
-                    disabled={isGeneratingAI || items.length >= 5}
+                    disabled={!AI_IMAGE_GENERATION_ENABLED || isGeneratingAI || items.length >= 5}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2a1407] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3d1e0b] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                   >
                     <Sparkles size={17} />
-                    {isGeneratingAI ? 'Generating Image...' : 'Generate with AI'}
+                    {isGeneratingAI ? 'Generating Image...' : 'Coming Soon'}
                   </button>
                 </div>
 
