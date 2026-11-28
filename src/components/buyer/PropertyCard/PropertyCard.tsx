@@ -125,7 +125,7 @@ const getFallbackImage = (propertyType?: string): string => {
       return '/land.png'
 
     case 'plot':
-      return '/plot.png'
+      return '/plot.jpeg'
 
     case 'layout':
       return '/layout.png'
