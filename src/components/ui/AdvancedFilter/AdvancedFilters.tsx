@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { appEndpoints } from '@/services/endpoints'
 import { getMethod } from '@/services/service'
 
+
 interface FilterState {
   priceRange: [number, number]
   propertyType: string[]
@@ -67,6 +68,7 @@ const defaultPriceRanges: PriceRange[] = [
   { label: '100k - 250k', min: 100000, max: 250000 },
   { label: '250k+', min: 250000, max: null },
 ]
+
 
 // These are not exposed by the current backend filters API, so they stay local.
 const defaultPropertyTypes: string[] = ['Apartment', 'Villa', 'House', 'Plot', 'Commercial', 'Farm House', 'Studio']
@@ -240,18 +242,12 @@ export default function AdvancedFilters({
   // Price ranges - backend provides min/max, we create ranges from that.
   // If backend doesn't send stats, the list stays empty.
   const backendPriceStats = (activeBackendFilters as any).price
-  const priceRanges: PriceRange[] =
-    backendPriceStats?.min !== undefined && backendPriceStats?.max !== undefined
-      ? [
-        { label: `Under ${(backendPriceStats.min / 1000).toFixed(0)}k`, min: 0, max: backendPriceStats.min },
-        {
-          label: `${(backendPriceStats.min / 1000).toFixed(0)}k - ${(backendPriceStats.max / 1000).toFixed(0)}k`,
-          min: backendPriceStats.min,
-          max: backendPriceStats.max,
-        },
-        { label: `${(backendPriceStats.max / 1000).toFixed(0)}k+`, min: backendPriceStats.max, max: null },
-      ]
-      : []
+  const priceRanges: PriceRange[] = [
+    { label: 'Under ₹1L', min: 0, max: 100000 },
+    { label: '₹5L - ₹20L', min: 500000, max: 2000000 },
+    { label: '₹20L - ₹80L', min: 2000000, max: 8000000 },
+    { label: 'Above ₹80L', min: 8000000, max: null },
+  ]
 
   // Property Types (e.g., Apartment/Villa) and Property Categories (master categories) are different.
   // - `propertyType` is used for `property_type` query param.
@@ -344,7 +340,12 @@ export default function AdvancedFilters({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -320, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="hidden lg:block sticky top-20 h-[calc(100vh-5rem)] overflow-y-auto bg-white border-r border-gray-200 w-80 p-6 shadow-lg scrollbar-thin scrollbar-thumb-yellow-300 scrollbar-track-gray-100"
+            className={cn(
+              'hidden lg:block sticky top-20 h-[calc(100vh-5rem)] overflow-y-auto w-80 p-5 scrollbar-thin scrollbar-thumb-yellow-300 scrollbar-track-gray-100',
+              pageType === 'property'
+                ? 'bg-[#fffdf9] border border-[#eee5d9] rounded-2xl shadow-xl'
+                : 'bg-white border-r border-gray-200 shadow-lg'
+            )}
           >
             <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-yellow-200">
               <div className="flex items-center gap-2">
@@ -360,6 +361,7 @@ export default function AdvancedFilters({
             </div>
             <FilterContent
               filters={filters}
+              onFiltersChange={onFilterChange}
               updateFilter={updateFilter}
               toggleArrayFilter={toggleArrayFilter}
               expandedSections={expandedSections}
@@ -426,7 +428,12 @@ export default function AdvancedFilters({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="lg:hidden fixed top-0 h-screen overflow-y-auto bg-white border-r border-gray-200 z-50 w-80 p-6 shadow-xl"
+              className={cn(
+                'lg:hidden fixed top-0 h-screen overflow-y-auto z-50 w-80 p-5 shadow-xl',
+                pageType === 'property'
+                  ? 'bg-[#fffdf9] border-r border-[#eee5d9]'
+                  : 'bg-white border-r border-gray-200'
+              )}
             >
               <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-yellow-200">
                 <div className="flex items-center gap-2">
@@ -442,6 +449,7 @@ export default function AdvancedFilters({
               </div>
               <FilterContent
                 filters={filters}
+                onFiltersChange={onFilterChange}
                 updateFilter={updateFilter}
                 toggleArrayFilter={toggleArrayFilter}
                 expandedSections={expandedSections}
@@ -479,6 +487,7 @@ export default function AdvancedFilters({
 
 function FilterContent({
   filters,
+  onFiltersChange,
   updateFilter,
   toggleArrayFilter,
   expandedSections,
@@ -507,6 +516,7 @@ function FilterContent({
   pageType = 'property',
 }: {
   filters: FilterState
+  onFiltersChange: (filters: FilterState) => void
   updateFilter: (key: keyof FilterState, value: any) => void
   toggleArrayFilter: (key: keyof FilterState, value: string) => void
   expandedSections: Record<string, boolean>
@@ -533,573 +543,375 @@ function FilterContent({
   parkingOptions: string[]
   sortOptions: { value: string; label: string }[]
   pageType?: 'property' | 'agency' | 'ads-list'
+
 }) {
-  return (
-    <>
-      {/* Clear All Button */}
-      {activeFilterCount > 0 && (
-        <button
-          onClick={onClear}
-          className="w-full mb-4 px-4 py-2.5 text-sm font-bold text-[#2a1407] bg-yellow-500 hover:bg-yellow-600 border-2 border-yellow-600 rounded-lg transition-all shadow-sm hover:shadow"
-        >
-          Clear All ({activeFilterCount})
-        </button>
-      )}
+  const [sizeUnit, setSizeUnit] = useState<'sqft' | 'cent'>('sqft')
+  const SQFT_PER_CENT = 435.6
 
-      {/** These locals are derived here so JSX below can use them */}
-      {/** eslint-disable-next-line @typescript-eslint/no-unused-vars */}
-      {(() => {
-        void priceRanges
-        void listingTypes
-        void statuses
-      })()}
+  if (pageType === 'property') {
+    function onFilterChange(nextFilters: FilterState) {
+      onFiltersChange(nextFilters)
+    }
 
-      <div className="space-y-4">
-        {/* Price Range Presets - Only show on property page if more than 1 range */}
-        {pageType === 'property' && priceRanges.length > 1 && (
-          <FilterSection title="Price Range" isExpanded={expandedSections.price} onToggle={() => toggleSection('price')}>
-            <div className="space-y-3">
-              {priceRanges.map((range, idx) => (
-                <label key={idx} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.priceRangePreset) && filters.priceRangePreset.includes(range.label)}
-                    onChange={() => {
-                      const currentPresets = Array.isArray(filters.priceRangePreset) ? filters.priceRangePreset : []
-                      const updated = currentPresets.includes(range.label)
-                        ? currentPresets.filter(p => p !== range.label)
-                        : [...filters.priceRangePreset, range.label]
-                      updateFilter('priceRangePreset', updated)
-                      if (!currentPresets.includes(range.label)) {
-                        updateFilter('priceRange', [range.min, range.max ?? 100000000])
+    return (
+      <>
+        {/* Clear All Button */}
+        {activeFilterCount > 0 && (
+          <button
+            onClick={onClear}
+            className="w-full mb-4 px-4 py-2.5 text-sm font-bold text-[#2a1407] bg-yellow-500 hover:bg-yellow-600 border-2 border-yellow-600 rounded-lg transition-all shadow-sm hover:shadow"
+          >
+            Clear All ({activeFilterCount})
+          </button>
+        )}
+
+        <div className="space-y-4 property-filter-theme">
+
+          {/* 1. Property Category */}
+          {propertyCategories.length > 1 && (
+            <FilterSection
+              title="Property Category"
+              isExpanded={expandedSections.propertyType}
+              onToggle={() => toggleSection('propertyType')}
+            >
+              <div className="space-y-2">
+                {propertyCategories.map(option => (
+                  <label
+                    key={option.value}
+                    className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={
+                        Array.isArray(filters.propertyCategoryId) &&
+                        filters.propertyCategoryId.includes(option.value)
                       }
-                    }}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{range.label}</span>
-                </label>
-              ))}
-              <div className="pt-2 border-t border-gray-200">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="flex-1">
-                    <label className="text-xs text-gray-500 mb-1 block">Min</label>
+                      onChange={() =>
+                        toggleArrayFilter('propertyCategoryId', option.value)
+                      }
+                      className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+                    />
+                    <span className="text-sm text-gray-700">
+                      {option.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </FilterSection>
+          )}
+
+          {/* 2. Location */}
+          {locations.length > 1 && (
+            <FilterSection
+              title="Location"
+              isExpanded={expandedSections.location}
+              onToggle={() => toggleSection('location')}
+            >
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {locations.map((location: string) => (
+                  <label
+                    key={location}
+                    className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
+                  >
                     <input
-                      type="number"
-                      value={(() => {
-                        const min = Array.isArray(filters.priceRange) ? filters.priceRange[0] : 0
-                        return typeof min === 'number' && Number.isFinite(min) ? (min === 0 ? '' : min) : ''
-                      })()}
-                      onChange={e => {
-                        const nextMin = e.target.value === '' ? 0 : Number(e.target.value) || 0
-                        const currentMax = Array.isArray(filters.priceRange) ? filters.priceRange[1] : 100000000
-                        updateFilter('priceRange', [nextMin, typeof currentMax === 'number' && Number.isFinite(currentMax) ? currentMax : 100000000])
+                      type="checkbox"
+                      checked={
+                        Array.isArray(filters.location) &&
+                        filters.location.includes(location)
+                      }
+                      onChange={() =>
+                        toggleArrayFilter('location', location)
+                      }
+                      className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+                    />
+                    <span className="text-sm text-gray-700">
+                      {location}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </FilterSection>
+          )}
+
+          {/* Size Range - Sqft / Cent */}
+          <FilterSection
+            title={`Size Range`}
+            isExpanded={expandedSections.sizeRange || false}
+            onToggle={() => toggleSection('sizeRange')}
+          >
+            <div className="pt-2 space-y-4">
+
+              {/* Unit Selector */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSizeUnit('sqft')}
+                  className={cn(
+                    'flex-1 py-2 rounded-lg text-sm font-semibold border transition-all',
+                    sizeUnit === 'sqft'
+                      ? 'bg-yellow-500 text-[#2a1407] border-yellow-600'
+                      : 'bg-white text-gray-600 border-gray-300'
+                  )}
+                >
+                  Sqft
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSizeUnit('cent')}
+                  className={cn(
+                    'flex-1 py-2 rounded-lg text-sm font-semibold border transition-all',
+                    sizeUnit === 'cent'
+                      ? 'bg-yellow-500 text-[#2a1407] border-yellow-600'
+                      : 'bg-white text-gray-600 border-gray-300'
+                  )}
+                >
+                  Cent
+                </button>
+              </div>
+
+              {/* Min / Max */}
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <label className="text-xs text-gray-500 mb-1 block">
+                    Min ({sizeUnit})
+                  </label>
+
+                  <input
+                    type="number"
+                    min="0"
+                    step={sizeUnit === 'cent' ? '0.01' : '1'}
+                    value={(() => {
+                      const min = filters.sizeRange?.[0] || 0
+
+                      if (min === 0) return ''
+
+                      return sizeUnit === 'cent'
+                        ? Number((min / SQFT_PER_CENT).toFixed(2))
+                        : min
+                    })()}
+                    onChange={e => {
+                      const inputValue = Number(e.target.value) || 0
+
+                      const nextMin =
+                        sizeUnit === 'cent'
+                          ? Math.round(inputValue * SQFT_PER_CENT)
+                          : inputValue
+
+                      const currentMax = filters.sizeRange?.[1] || 0
+
+                      updateFilter('sizeRange', [
+                        nextMin,
+                        currentMax,
+                      ])
+                    }}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    placeholder="0"
+                  />
+                </div>
+
+                <div className="flex-1">
+                  <label className="text-xs text-gray-500 mb-1 block">
+                    Max ({sizeUnit})
+                  </label>
+
+                  <input
+                    type="number"
+                    min="0"
+                    step={sizeUnit === 'cent' ? '0.01' : '1'}
+                    value={(() => {
+                      const max = filters.sizeRange?.[1] || 0
+
+                      if (max === 0) return ''
+
+                      return sizeUnit === 'cent'
+                        ? Number((max / SQFT_PER_CENT).toFixed(2))
+                        : max
+                    })()}
+                    onChange={e => {
+                      const inputValue = Number(e.target.value) || 0
+
+                      const nextMax =
+                        sizeUnit === 'cent'
+                          ? Math.round(inputValue * SQFT_PER_CENT)
+                          : inputValue
+
+                      const currentMin = filters.sizeRange?.[0] || 0
+
+                      updateFilter('sizeRange', [
+                        currentMin,
+                        nextMax,
+                      ])
+                    }}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    placeholder="No limit"
+                  />
+                </div>
+              </div>
+
+              <p className="text-xs text-gray-500">
+                1 Cent = 435.6 Sqft
+              </p>
+
+            </div>
+          </FilterSection>
+
+          {/* 4. Price Range */}
+          {priceRanges.length > 1 && (
+            <FilterSection
+              title="Price Range"
+              isExpanded={expandedSections.price}
+              onToggle={() => toggleSection('price')}
+            >
+              <div className="space-y-3">
+                {priceRanges.map((range, idx) => (
+                  <label
+                    key={idx}
+                    className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={
+                        filters.priceRange[0] === range.min &&
+                        filters.priceRange[1] === (range.max ?? 100000000)
+                      }
+                      onChange={() => {
+                        const updatePriceRange = (
+                          priceRange: [number, number],
+                          priceRangePreset: string[]
+                        ) => {
+                          onFilterChange({
+                            ...filters,
+                            priceRange,
+                            priceRangePreset,
+                          })
+                        }
+                        const isSelected =
+                          filters.priceRange[0] === range.min &&
+                          filters.priceRange[1] === (range.max ?? 100000000)
+
+                        if (isSelected) {
+                          updatePriceRange([0, 100000000], [])
+                        } else {
+                          updatePriceRange(
+                            [range.min, range.max ?? 100000000],
+                            [range.label]
+                          )
+                        }
                       }}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                      placeholder="0"
+                      className="w-4 h-4 accent-yellow-600 cursor-pointer border-gray-300 rounded focus:ring-yellow-500"
                     />
+                    <span className="text-sm text-gray-700">
+                      {range.label}
+                    </span>
+                  </label>
+                ))}
+
+                <div className="pt-2 border-t border-gray-200">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="flex-1">
+                      <label className="text-xs text-gray-500 mb-1 block">
+                        Min
+                      </label>
+                      <input
+                        type="number"
+                        value={(() => {
+                          const min = Array.isArray(filters.priceRange)
+                            ? filters.priceRange[0]
+                            : 0
+
+                          return typeof min === 'number' &&
+                            Number.isFinite(min)
+                            ? (min === 0 ? '' : min)
+                            : ''
+                        })()}
+                        onChange={e => {
+                          const nextMin =
+                            e.target.value === ''
+                              ? 0
+                              : Number(e.target.value) || 0
+
+                          const currentMax = Array.isArray(filters.priceRange)
+                            ? filters.priceRange[1]
+                            : 100000000
+
+                          updateFilter('priceRange', [
+                            nextMin,
+                            typeof currentMax === 'number' &&
+                              Number.isFinite(currentMax)
+                              ? currentMax
+                              : 100000000,
+                          ])
+                        }}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                        placeholder="0"
+                      />
+                    </div>
+
+                    <div className="flex-1">
+                      <label className="text-xs text-gray-500 mb-1 block">
+                        Max
+                      </label>
+                      <input
+                        type="number"
+                        value={(() => {
+                          const max =
+                            typeof filters.priceRange[1] === 'number' &&
+                              Number.isFinite(filters.priceRange[1])
+                              ? filters.priceRange[1]
+                              : 100000000
+
+                          return max === 100000000 ? '' : max
+                        })()}
+                        onChange={e =>
+                          updateFilter('priceRange', [
+                            filters.priceRange[0],
+                            Number(e.target.value) || 100000000,
+                          ])
+                        }
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                        placeholder="No limit"
+                      />
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <label className="text-xs text-gray-500 mb-1 block">Max</label>
-                    <input
-                      type="number"
-                      value={(() => {
-                        const max =
-                          typeof filters.priceRange[1] === 'number' && Number.isFinite(filters.priceRange[1]) ? filters.priceRange[1] : 100000000
-                        return max === 100000000 ? '' : max
-                      })()}
-                      onChange={e => updateFilter('priceRange', [filters.priceRange[0], Number(e.target.value) || 100000000])}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                      placeholder="No limit"
-                    />
-                  </div>
                 </div>
               </div>
-            </div>
-          </FilterSection>
-        )}
+            </FilterSection>
+          )}
 
-        {/* Property Category - show name (label) but store ID (value) */}
-        {pageType === 'property' && propertyCategories.length > 1 && (
-          <FilterSection title="Property Category" isExpanded={expandedSections.propertyType} onToggle={() => toggleSection('propertyType')}>
+          {/* 5. Sort By */}
+          <FilterSection
+            title="Sort By"
+            isExpanded={expandedSections.sortBy || false}
+            onToggle={() => toggleSection('sortBy')}
+          >
             <div className="space-y-2">
-              {propertyCategories.map(option => (
-                <label key={option.value} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.propertyCategoryId) && filters.propertyCategoryId.includes(option.value)}
-                    onChange={() => toggleArrayFilter('propertyCategoryId', option.value)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{option.label}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Ads Category - show name (label) but store ID (value) into category_id */}
-        {pageType === 'ads-list' && adsCategories.length > 0 && (
-          <FilterSection title="Category" isExpanded={expandedSections.category_id || false} onToggle={() => toggleSection('category_id')}>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {adsCategories.map(option => (
-                <label key={option.value} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.category_id) && filters.category_id.includes(option.value)}
-                    onChange={() => toggleArrayFilter('category_id', option.value)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{option.label}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Property Type (e.g., Apartment/Villa) - optional backend buckets */}
-        {pageType === 'property' && propertyTypes.length > 1 && (
-          <FilterSection title="Property Type" isExpanded={expandedSections.propertyType} onToggle={() => toggleSection('propertyType')}>
-            <div className="space-y-2">
-              {propertyTypes.map(type => (
-                <label key={type} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.propertyType) && filters.propertyType.includes(type)}
-                    onChange={() => toggleArrayFilter('propertyType', type)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{type}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Bedrooms - Only show on property page if more than 1 option */}
-        {pageType === 'property' && bedrooms.length > 1 && (
-          <FilterSection title="Bedrooms" isExpanded={expandedSections.bedrooms} onToggle={() => toggleSection('bedrooms')}>
-            <div className="flex flex-wrap gap-2">
-              {bedrooms.map((bed: string) => (
-                <button
-                  key={bed}
-                  type="button"
-                  onClick={() => toggleArrayFilter('bedrooms', bed)}
-                  className={cn(
-                    'px-4 py-2 rounded-lg text-sm font-medium transition-all',
-                    filters.bedrooms.includes(bed)
-                      ? 'bg-yellow-500 text-[#2a1407] border-2 border-yellow-600'
-                      : 'bg-gray-100 text-gray-700 border-2 border-transparent hover:bg-gray-200',
-                  )}
+              {sortOptions.map(option => (
+                <label
+                  key={option.value}
+                  className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
                 >
-                  {bed} BHK
-                </button>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Bathrooms - Only show on property page if more than 1 option */}
-        {pageType === 'property' && bathrooms.length > 1 && (
-          <FilterSection title="Bathrooms" isExpanded={expandedSections.bathrooms} onToggle={() => toggleSection('bathrooms')}>
-            <div className="flex flex-wrap gap-2">
-              {bathrooms.map((bath: string) => (
-                <button
-                  key={bath}
-                  type="button"
-                  onClick={() => toggleArrayFilter('bathrooms', bath)}
-                  className={cn(
-                    'px-4 py-2 rounded-lg text-sm font-medium transition-all',
-                    filters.bathrooms.includes(bath)
-                      ? 'bg-yellow-500 text-[#2a1407] border-2 border-yellow-600'
-                      : 'bg-gray-100 text-gray-700 border-2 border-transparent hover:bg-gray-200',
-                  )}
-                >
-                  {bath}
-                </button>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Location (Cities) - Show on both pages if more than 1 location */}
-        {locations.length > 1 && (
-          <FilterSection title="Location" isExpanded={expandedSections.location} onToggle={() => toggleSection('location')}>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {locations.map((location: string) => (
-                <label key={location} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
                   <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.location) && filters.location.includes(location)}
-                    onChange={() => toggleArrayFilter('location', location)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+                    type="radio"
+                    name="sortBy"
+                    checked={filters.sortBy === option.value}
+                    onChange={() =>
+                      updateFilter('sortBy', option.value)
+                    }
+                    className="w-4 h-4 text-yellow-600 border-gray-300 focus:ring-yellow-500"
                   />
-                  <span className="text-sm text-gray-700">{location}</span>
+                  <span className="text-sm text-gray-700">
+                    {option.label}
+                  </span>
                 </label>
               ))}
             </div>
           </FilterSection>
-        )}
 
-        {/* Listing Type - Only show on property page if more than 1 type */}
-        {pageType === 'property' && listingTypes.length > 1 && (
-          <FilterSection title="Listing Type" isExpanded={expandedSections.listingType} onToggle={() => toggleSection('listingType')}>
-            <div className="space-y-2">
-              {listingTypes.map((type: string) => (
-                <label key={type} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.listingType) && filters.listingType.includes(type)}
-                    onChange={() => toggleArrayFilter('listingType', type)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{type}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Offer - properties with a promotional offer */}
-        {pageType === 'property' && (
-          <FilterSection title="Offer" isExpanded={expandedSections.offer || false} onToggle={() => toggleSection('offer')}>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => toggleArrayFilter('offer', 'Offer')}
-                className={cn(
-                  'px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors',
-                  Array.isArray(filters.offer) && filters.offer.includes('Offer')
-                    ? 'bg-yellow-500 text-[#2a1407] border-yellow-500'
-                    : 'bg-white text-gray-700 border-gray-200 hover:border-yellow-400',
-                )}
-              >
-                Offer
-              </button>
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Status - Only show on property page if more than 1 status */}
-        {pageType === 'property' && statuses.length > 1 && (
-          <FilterSection title="Status" isExpanded={expandedSections.status} onToggle={() => toggleSection('status')}>
-            <div className="space-y-2">
-              {statuses.map((status: string) => (
-                <label key={status} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.status) && filters.status.includes(status)}
-                    onChange={() => toggleArrayFilter('status', status)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{status}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Project Status - buyer-facing */}
-        {pageType === 'property' && (
-          <FilterSection title="Project Status" isExpanded={expandedSections.projectStatus || false} onToggle={() => toggleSection('projectStatus')}>
-            <div className="space-y-2">
-              {(projectStatuses.length > 0 ? projectStatuses : defaultProjectStatuses).map((status: string) => (
-                <label key={status} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.projectStatus) && filters.projectStatus.includes(status)}
-                    onChange={() => toggleArrayFilter('projectStatus', status)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{status}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Amenities - Only show on property page if more than 1 amenity */}
-        {pageType === 'property' && amenities.length > 1 && (
-          <FilterSection title="Amenities" isExpanded={expandedSections.amenities} onToggle={() => toggleSection('amenities')}>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {amenities.map((amenity: string) => (
-                <label key={amenity} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.amenities) && filters.amenities.includes(amenity)}
-                    onChange={() => toggleArrayFilter('amenities', amenity)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{amenity}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Districts - Show on agency page if more than 1 district */}
-        {/* {pageType === 'agency' && districts.length > 1 && (
-          <FilterSection title="Districts" isExpanded={expandedSections.district || false} onToggle={() => toggleSection('district')}>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {districts.map((district: string) => (
-                <label key={district} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.district) && filters.district.includes(district)}
-                    onChange={() => toggleArrayFilter('district', district)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{district}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )} */}
-
-        {/* States - Show on agency page if more than 1 state */}
-        {pageType === 'agency' && states.length > 1 && (
-          <FilterSection title="States" isExpanded={expandedSections.state || false} onToggle={() => toggleSection('state')}>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {states.map((state: string) => (
-                <label key={state} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.state) && filters.state.includes(state)}
-                    onChange={() => toggleArrayFilter('state', state)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{state}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Size Range - Only show on property page (manual input) */}
-        {pageType === 'property' && (
-          <FilterSection title="Size Range (sqft)" isExpanded={expandedSections.sizeRange || false} onToggle={() => toggleSection('sizeRange')}>
-            <div className="pt-2">
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Min</label>
-                  <input
-                    type="number"
-                    value={(() => {
-                      const min = Array.isArray(filters.sizeRange) ? filters.sizeRange[0] : 0
-                      return typeof min === 'number' && Number.isFinite(min) ? (min === 0 ? '' : min) : ''
-                    })()}
-                    onChange={e => {
-                      const nextMin = e.target.value === '' ? 0 : Number(e.target.value) || 0
-                      const currentMax = Array.isArray(filters.sizeRange) ? filters.sizeRange[1] : 0
-                      updateFilter('sizeRange', [nextMin, typeof currentMax === 'number' && Number.isFinite(currentMax) ? currentMax : 0])
-                    }}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="0"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Max</label>
-                  <input
-                    type="number"
-                    value={(() => {
-                      const max = Array.isArray(filters.sizeRange) ? filters.sizeRange[1] : 0
-                      return typeof max === 'number' && Number.isFinite(max) ? (max === 0 ? '' : max) : ''
-                    })()}
-                    onChange={e => {
-                      const nextMax = e.target.value === '' ? 0 : Number(e.target.value) || 0
-                      const currentMin = Array.isArray(filters.sizeRange) ? filters.sizeRange[0] : 0
-                      updateFilter('sizeRange', [typeof currentMin === 'number' && Number.isFinite(currentMin) ? currentMin : 0, nextMax])
-                    }}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="No limit"
-                  />
-                </div>
-              </div>
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Layout Price Range */}
-        {pageType === 'property' && (
-          <FilterSection title="Layout Price Range (₹)" isExpanded={expandedSections.layoutPriceRange || false} onToggle={() => toggleSection('layoutPriceRange')}>
-            <div className="pt-2">
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Min</label>
-                  <input
-                    type="number"
-                    value={filters.layoutPriceRange?.[0] ? filters.layoutPriceRange[0] : ''}
-                    onChange={e => updateFilter('layoutPriceRange', [Number(e.target.value) || 0, filters.layoutPriceRange?.[1] || 0])}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="0"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Max</label>
-                  <input
-                    type="number"
-                    value={filters.layoutPriceRange?.[1] ? filters.layoutPriceRange[1] : ''}
-                    onChange={e => updateFilter('layoutPriceRange', [filters.layoutPriceRange?.[0] || 0, Number(e.target.value) || 0])}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="No limit"
-                  />
-                </div>
-              </div>
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Layout Area Range */}
-        {pageType === 'property' && (
-          <FilterSection title="Layout Area Range (sqft)" isExpanded={expandedSections.layoutAreaRange || false} onToggle={() => toggleSection('layoutAreaRange')}>
-            <div className="pt-2">
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Min</label>
-                  <input
-                    type="number"
-                    value={filters.layoutAreaRange?.[0] ? filters.layoutAreaRange[0] : ''}
-                    onChange={e => updateFilter('layoutAreaRange', [Number(e.target.value) || 0, filters.layoutAreaRange?.[1] || 0])}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="0"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Max</label>
-                  <input
-                    type="number"
-                    value={filters.layoutAreaRange?.[1] ? filters.layoutAreaRange[1] : ''}
-                    onChange={e => updateFilter('layoutAreaRange', [filters.layoutAreaRange?.[0] || 0, Number(e.target.value) || 0])}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="No limit"
-                  />
-                </div>
-              </div>
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Layout Total Sqft */}
-        {pageType === 'property' && (
-          <FilterSection title="Layout Total Sqft" isExpanded={expandedSections.layoutTotalSqftRange || false} onToggle={() => toggleSection('layoutTotalSqftRange')}>
-            <div className="pt-2">
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Min</label>
-                  <input
-                    type="number"
-                    value={filters.layoutTotalSqftRange?.[0] ? filters.layoutTotalSqftRange[0] : ''}
-                    onChange={e => updateFilter('layoutTotalSqftRange', [Number(e.target.value) || 0, filters.layoutTotalSqftRange?.[1] || 0])}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="0"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Max</label>
-                  <input
-                    type="number"
-                    value={filters.layoutTotalSqftRange?.[1] ? filters.layoutTotalSqftRange[1] : ''}
-                    onChange={e => updateFilter('layoutTotalSqftRange', [filters.layoutTotalSqftRange?.[0] || 0, Number(e.target.value) || 0])}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="No limit"
-                  />
-                </div>
-              </div>
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Plot Availability */}
-        {pageType === 'property' && (
-          <FilterSection title="Available Plots" isExpanded={expandedSections.plotAvailableRange || false} onToggle={() => toggleSection('plotAvailableRange')}>
-            <div className="pt-2">
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Min</label>
-                  <input
-                    type="number"
-                    value={filters.plotAvailableRange?.[0] ? filters.plotAvailableRange[0] : ''}
-                    onChange={e => updateFilter('plotAvailableRange', [Number(e.target.value) || 0, filters.plotAvailableRange?.[1] || 0])}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="0"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 mb-1 block">Max</label>
-                  <input
-                    type="number"
-                    value={filters.plotAvailableRange?.[1] ? filters.plotAvailableRange[1] : ''}
-                    onChange={e => updateFilter('plotAvailableRange', [filters.plotAvailableRange?.[0] || 0, Number(e.target.value) || 0])}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    placeholder="No limit"
-                  />
-                </div>
-              </div>
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Furnishing - Only show on property page if more than 1 option */}
-        {pageType === 'property' && furnishingOptions.length > 1 && (
-          <FilterSection title="Furnishing" isExpanded={expandedSections.furnishing || false} onToggle={() => toggleSection('furnishing')}>
-            <div className="flex flex-wrap gap-2">
-              {furnishingOptions.map((option: string) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => toggleArrayFilter('furnishing', option)}
-                  className={cn(
-                    'px-4 py-2 rounded-lg text-sm font-medium transition-all',
-                    filters.furnishing.includes(option)
-                      ? 'bg-yellow-500 text-[#2a1407] border-2 border-yellow-600'
-                      : 'bg-gray-100 text-gray-700 border-2 border-transparent hover:bg-gray-200',
-                  )}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Parking - Only show on property page if more than 1 option */}
-        {pageType === 'property' && parkingOptions.length > 1 && (
-          <FilterSection title="Parking" isExpanded={expandedSections.parking || false} onToggle={() => toggleSection('parking')}>
-            <div className="space-y-2">
-              {parkingOptions.map((option: string) => (
-                <label key={option} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                  <input
-                    type="checkbox"
-                    checked={Array.isArray(filters.parking) && filters.parking.includes(option)}
-                    onChange={() => toggleArrayFilter('parking', option)}
-                    className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">{option}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Sort By - Always show (UI helper) */}
-        <FilterSection title="Sort By" isExpanded={expandedSections.sortBy || false} onToggle={() => toggleSection('sortBy')}>
-          <div className="space-y-2">
-            {sortOptions.map(option => (
-              <label key={option.value} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                <input
-                  type="radio"
-                  name="sortBy"
-                  checked={filters.sortBy === option.value}
-                  onChange={() => updateFilter('sortBy', option.value)}
-                  className="w-4 h-4 text-yellow-600 border-gray-300 focus:ring-yellow-500"
-                />
-                <span className="text-sm text-gray-700">{option.label}</span>
-              </label>
-            ))}
-          </div>
-        </FilterSection>
-      </div>
-    </>
-  )
+        </div>
+      </>
+    )
+  }
 }
 
 function FilterSection({
@@ -1114,14 +926,19 @@ function FilterSection({
   onToggle: () => void
 }) {
   return (
-    <div className="border-b border-gray-200 pb-4 last:border-b-0">
+    <div className="filter-section border-b border-gray-200 pb-4 last:border-b-0">
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between text-left mb-3 py-1 hover:bg-gray-50 rounded px-2 -mx-2 transition-colors"
+        className="w-full flex items-center justify-between text-left mb-3 py-2 px-3 rounded-xl hover:bg-[#f8f2e9] transition-colors"
       >
-        <h4 className="font-bold text-[#2a1407] text-sm uppercase tracking-wide">{title}</h4>
-        {isExpanded ? <ChevronUp size={16} className="text-yellow-600" /> : <ChevronDown size={16} className="text-yellow-600" />}
+        <h4 className="font-bold text-[#2a1407] text-sm tracking-wide">
+          {title}
+        </h4>
+        {isExpanded
+          ? <ChevronUp size={17} className="text-[#b78324]" />
+          : <ChevronDown size={17} className="text-[#b78324]" />
+        }
       </button>
       <AnimatePresence>
         {isExpanded && (

@@ -83,3 +83,64 @@
 .rotate-y-180 {
   transform: rotateY(180deg);
 }
+
+
+@keyframes sale-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* Property Advanced Filter - Design Only */
+.property-filter-theme .filter-section {
+  border-color: #eee5d9;
+  padding-bottom: 16px;
+}
+
+.property-filter-theme .filter-section label {
+  transition: background-color 0.2s ease;
+  border-radius: 10px;
+}
+
+.property-filter-theme .filter-section label:hover {
+  background-color: #f8f2e9;
+}
+
+.property-filter-theme .filter-section input[type="checkbox"],
+.property-filter-theme .filter-section input[type="radio"] {
+  accent-color: #a87925;
+  cursor: pointer;
+}
+
+.property-filter-theme .filter-section input[type="number"] {
+  background: #fff;
+  border: 1px solid #e7ddcf;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #2a1407;
+  transition: all 0.2s ease;
+}
+
+.property-filter-theme .filter-section input[type="number"]:focus {
+  outline: none;
+  border-color: #b78324;
+  box-shadow: 0 0 0 3px rgba(183, 131, 36, 0.12);
+}
+
+.property-filter-theme .filter-section button {
+  transition: all 0.2s ease;
+}
+
+.property-filter-theme .filter-section button:hover {
+  border-color: #b78324;
+}
+
+.property-filter-theme .filter-section button:focus-visible,
+.property-filter-theme .filter-section input:focus-visible {
+  outline: 2px solid #b78324;
+  outline-offset: 2px;
+}

@@ -133,7 +133,7 @@ const getFallbackImage = (propertyType?: string): string => {
     case 'agri land':
     case 'agricultural land':
       return '/Agri_land.png'
-     default:
+    default:
       return '/villa.png'
   }
 }
@@ -241,7 +241,7 @@ function getPropertyMedia(
 /* -------------------------------------------------------------------------- */
 
 function PropertyCardComponent(props: PropertiesCardProps) {
-    const {
+  const {
     id,
     title,
     listing_type,
@@ -275,7 +275,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
     property_category,
     offer,
   } = props
-  
+
   const { image: imageUrl } = useMemo(
     () =>
       getPropertyMedia(
@@ -337,7 +337,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
       initial="hidden"
       animate="visible"
       whileHover="hover"
-     onClick={onPrimaryAction}
+      onClick={onPrimaryAction}
       className="group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#eee8df] bg-white shadow-[0_2px_12px_rgba(42,20,7,0.05)] transition-all duration-300 hover:border-[#e7d6b7] hover:shadow-[0_12px_30px_rgba(42,20,7,0.12)]"
     >
       {/* Property Image */}
@@ -377,7 +377,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
 
         {/* Offer Badge */}
         {hasOffer && (
-        <div
+          <div
             onClick={stopCardClick}
             title={offerText}
             className="absolute bottom-3 left-3 z-10 flex max-w-[65%] items-center gap-1.5 rounded-full bg-[#f9c900] px-3 py-2 text-[11px] font-bold text-[#291707] shadow-md"
@@ -394,7 +394,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
               <div
 
                 onClick={stopCardClick}
-                 className="rounded-xl shadow-lg transition-transform hover:scale-100"
+                className="rounded-xl shadow-lg transition-transform hover:scale-100"
               >
                 <FavoriteButton
                   propertyId={id}
@@ -429,7 +429,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
             {title}
           </h3>
 
-          <div className="mt-2 flex items-center gap-1.5 text-sm text-gray-500">
+          <div className="mt-2 flex items-center gap-1.5 text-sm text-[#291707]">
             <MapPin
               size={15}
               className="shrink-0 text-[#bd8300]"
@@ -443,12 +443,13 @@ function PropertyCardComponent(props: PropertiesCardProps) {
         {/* Property Tags: Sale → Size → Category */}
         <div className="mb-4 flex flex-wrap items-center gap-2">
 
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#f2e4b8] bg-[#fffaf0] px-3 py-1.5 text-[11px] font-bold text-[#8a5b00]">
-            <Shapes size={13} />
-            {listing_type || 'Listing'}
+          <span className="relative isolate inline-flex items-center gap-1.5 overflow-hidden rounded-lg border border-[#e2d29b] bg-[#f5eacb] px-3 py-1.5 text-[11px] font-bold text-[#704900] shadow-[0_0_8px_rgba(226,180,60,0.25)] transition-all duration-300 hover:shadow-[0_0_14px_rgba(214,173,69,0.45)]">
+            <span className="pointer-events-none absolute inset-0 -translate-x-full animate-[sale-shine_2.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+            <Shapes size={13} className="relative z-10" />
+            <span className="relative z-10">{listing_type || 'Listing'}</span>
           </span>
 
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-[11px] font-semibold text-gray-600">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-[11px] font-semibold text-[#291707]">
             <Ruler size={13} />
             {sizeLabel}
           </span>
@@ -465,7 +466,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
           <div className="flex items-end justify-between gap-3">
 
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-gray-400">
+              <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#5b4634]">
                 {isLayout ? 'Price Range' : 'Property Price'}
               </p>
 
@@ -478,11 +479,11 @@ function PropertyCardComponent(props: PropertiesCardProps) {
             </div>
 
             <div className="shrink-0 text-right">
-              <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-gray-400">
+              <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#5b4634]">
                 Total Area
               </p>
 
-              <p className="mt-1 text-sm font-bold text-gray-700">
+              <p className="mt-1 text-sm font-bold text-[#291707]">
                 {sizeLabel}
               </p>
             </div>
@@ -490,7 +491,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
 
           {/* Bottom Action */}
           <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
-            <span className="text-xs font-medium text-gray-400">
+            <span className="text-xs font-medium text-[#5b4634]">
               Vaazhga Valamudan
             </span>
 
@@ -509,11 +510,10 @@ function PropertyCardComponent(props: PropertiesCardProps) {
                   event.stopPropagation()
                   onToggleVisibility(id, !admin_visibility)
                 }}
-                className={`w-full rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                  admin_visibility
-                    ? 'bg-red-50 text-red-700 hover:bg-red-100'
-                    : 'bg-green-50 text-green-700 hover:bg-green-100'
-                }`}
+                className={`w-full rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${admin_visibility
+                  ? 'bg-red-50 text-red-700 hover:bg-red-100'
+                  : 'bg-green-50 text-green-700 hover:bg-green-100'
+                  }`}
               >
                 {isVisibilityUpdating
                   ? 'Updating...'
@@ -538,4 +538,3 @@ const PropertyCard = memo(PropertyCardComponent)
 PropertyCard.displayName = 'PropertyCard'
 
 export default PropertyCard
-  

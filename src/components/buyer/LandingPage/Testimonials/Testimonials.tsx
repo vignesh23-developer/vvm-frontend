@@ -238,10 +238,21 @@ export default function Testimonials({ testimonialsData, error, isLoading: testi
                 transition={{ duration: 0.35, ease: 'easeInOut' }}
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch"
               >
-                {(slides[activeSlide] ?? []).map(item => (
-                  <div
+                {(slides[activeSlide] ?? []).map((item, index) => (
+                  <motion.div
                     key={item.id}
-                    className="bg-white/95 backdrop-blur-sm rounded-2xl border-2 border-yellow-200 shadow-sm p-6 hover:shadow-md transition-shadow min-h-[320px] h-full flex flex-col"
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileHover={{
+                      y: -8,
+                      borderColor: '#D4A017',
+                      boxShadow: '0 16px 35px rgba(120, 80, 10, 0.15)',
+                    }}
+                    transition={{
+                      duration: 0.35,
+                      ease: 'easeOut',
+                    }}
+                    className="group bg-white rounded-2xl border-2 border-yellow-200 shadow-sm p-6 min-h-[320px] h-full flex flex-col transition-colors duration-300"
                   >
                     <div className="flex items-center gap-3">
                       <div className="relative w-12 h-12 rounded-full border border-yellow-200 overflow-hidden bg-yellow-50 flex items-center justify-center flex-shrink-0">
@@ -271,7 +282,7 @@ export default function Testimonials({ testimonialsData, error, isLoading: testi
                       </div>
                       <span className="text-xs font-semibold text-yellow-700">{(item.rating ?? 0).toFixed(1)}</span>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </motion.div>
             </div>
