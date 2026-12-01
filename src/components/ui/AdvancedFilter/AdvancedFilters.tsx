@@ -97,10 +97,6 @@ const defaultSortOptions: { value: string; label: string }[] = [
   { value: 'price_asc', label: 'Price: Low to High' },
   { value: 'price_desc', label: 'Price: High to Low' },
   { value: 'newest', label: 'Newest First' },
-  { value: 'oldest', label: 'Oldest First' },
-  { value: 'popular', label: 'Most Popular' },
-  { value: 'size_asc', label: 'Size: Small to Large' },
-  { value: 'size_desc', label: 'Size: Large to Small' },
 ]
 
 export default function AdvancedFilters({
@@ -341,16 +337,16 @@ export default function AdvancedFilters({
             exit={{ x: -320, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             className={cn(
-              'hidden lg:block sticky top-20 h-[calc(100vh-5rem)] overflow-y-auto w-80 p-5 scrollbar-thin scrollbar-thumb-yellow-300 scrollbar-track-gray-100',
+              'hidden lg:block sticky top-20 h-[calc(100vh-5rem)] overflow-y-auto w-72 p-4 scrollbar-thin scrollbar-thumb-yellow-300 scrollbar-track-gray-100',
               pageType === 'property'
                 ? 'bg-[#fffdf9] border border-[#eee5d9] rounded-2xl shadow-xl'
                 : 'bg-white border-r border-gray-200 shadow-lg'
             )}
           >
-            <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-yellow-200">
+            <div className="flex items-center justify-between mb-3 pb-3 border-b-2 border-yellow-200">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="text-yellow-600" size={22} />
-                <h3 className="text-xl font-bold text-[#2a1407]">Refine Results</h3>
+                <h3 className="text-lg font-bold text-[#2a1407]">Refine Results</h3>
                 {activeFilterCount > 0 && (
                   <span className="bg-yellow-500 text-[#2a1407] rounded-full px-2.5 py-1 text-xs font-bold">{activeFilterCount}</span>
                 )}
@@ -565,7 +561,7 @@ function FilterContent({
           </button>
         )}
 
-        <div className="space-y-4 property-filter-theme">
+        <div className="space-y-2 property-filter-theme">
 
           {/* 1. Property Category */}
           {propertyCategories.length > 1 && (
@@ -587,9 +583,14 @@ function FilterContent({
                         filters.propertyCategoryId.includes(option.value)
                       }
                       onChange={() =>
-                        toggleArrayFilter('propertyCategoryId', option.value)
+                        updateFilter(
+                          'propertyCategoryId',
+                          filters.propertyCategoryId?.includes(option.value)
+                            ? []
+                            : [option.value]
+                        )
                       }
-                      className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+                      className="w-4 h-4 accent-yellow-600 border-gray-300 rounded focus:ring-yellow-500 cursor-pointer"
                     />
                     <span className="text-sm text-gray-700">
                       {option.label}
@@ -882,29 +883,59 @@ function FilterContent({
           {/* 5. Sort By */}
           <FilterSection
             title="Sort By"
-            isExpanded={expandedSections.sortBy || false}
+            isExpanded={expandedSections.sortBy ?? true}
             onToggle={() => toggleSection('sortBy')}
           >
             <div className="space-y-2">
-              {sortOptions.map(option => (
-                <label
-                  key={option.value}
-                  className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
-                >
-                  <input
-                    type="radio"
-                    name="sortBy"
-                    checked={filters.sortBy === option.value}
-                    onChange={() =>
-                      updateFilter('sortBy', option.value)
-                    }
-                    className="w-4 h-4 text-yellow-600 border-gray-300 focus:ring-yellow-500"
-                  />
-                  <span className="text-sm text-gray-700">
-                    {option.label}
-                  </span>
-                </label>
-              ))}
+              {sortOptions.map(option => {
+                const isSelected = filters.sortBy === option.value
+
+                return (
+                  <label
+                    key={option.value}
+                    className={cn(
+                      'flex items-center gap-3 cursor-pointer p-3 rounded-lg border transition-all',
+                      isSelected
+                        ? 'bg-yellow-50 border-yellow-500'
+                        : 'bg-white border-gray-200 hover:bg-gray-50'
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="sortBy"
+                      value={option.value}
+                      checked={isSelected}
+                      onChange={() => updateFilter('sortBy', option.value)}
+                      className="sr-only"
+                    />
+
+                    <span
+                      className={cn(
+                        'w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0',
+                        isSelected ? 'border-yellow-600' : 'border-gray-400'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'w-2.5 h-2.5 rounded-full bg-yellow-600 transition-transform',
+                          isSelected ? 'scale-100' : 'scale-0'
+                        )}
+                      />
+                    </span>
+
+                    <span
+                      className={cn(
+                        'text-sm',
+                        isSelected
+                          ? 'font-semibold text-[#2a1407]'
+                          : 'text-gray-700'
+                      )}
+                    >
+                      {option.label}
+                    </span>
+                  </label>
+                )
+              })}
             </div>
           </FilterSection>
 
@@ -926,11 +957,11 @@ function FilterSection({
   onToggle: () => void
 }) {
   return (
-    <div className="filter-section border-b border-gray-200 pb-4 last:border-b-0">
+    <div className="filter-section border-b border-gray-200 pb-2 last:border-b-0">
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between text-left mb-3 py-2 px-3 rounded-xl hover:bg-[#f8f2e9] transition-colors"
+        className="w-full flex items-center justify-between text-left mb-1 py-1.5 px-2 rounded-xl hover:bg-[#f8f2e9] transition-colors"
       >
         <h4 className="font-bold text-[#2a1407] text-sm tracking-wide">
           {title}
