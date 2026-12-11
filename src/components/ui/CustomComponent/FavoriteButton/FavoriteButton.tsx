@@ -33,8 +33,6 @@ export function FavoriteButton({ propertyId, isUserFavorited = false, onToggleFa
         >
           <Heart size={size} className={isUserFavorited ? 'text-rose-600 fill-rose-600' : 'text-rose-600'} />
         </motion.span>
-
-        <span className="font-semibold text-sm">{favoriteCount}</span>
       </Button>
     </motion.div>
   )

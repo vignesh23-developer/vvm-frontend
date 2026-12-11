@@ -192,8 +192,10 @@ export function usePublicPropertySearch<T = any>({
   }
 
   // Boolean flags
-  if (filters.verified.includes('Verified Only')) {
+  if (filters.verified.includes('Verified')) {
     params.is_verified = true
+  } else if (filters.verified.includes('Not Verified')) {
+    params.is_verified = false
   }
   if (filters.featured.includes('Featured Properties')) {
     params.is_featured = true

@@ -387,35 +387,19 @@ function PropertyCardComponent(props: PropertiesCardProps) {
           </div>
         )}
 
-        {/* Favorite & Share */}
-        {(handleFavorite || handleShare) && (
-          <div className="absolute bottom-3 right-2.5 z-10 flex items-center gap-2">
-            {handleFavorite && (
-              <div
-
-                onClick={stopCardClick}
-                className="rounded-xl shadow-lg transition-transform hover:scale-100"
-              >
-                <FavoriteButton
-                  propertyId={id}
-                  isUserFavorited={isUserFavorited}
-                  onToggleFavorite={handleFavorite}
-                  size={15}
-                  favoriteCount={favorite_count}
-                />
-              </div>
-            )}
-
-            {handleShare && (
-              <button
-                type="button"
-                onClick={handleShareClick}
-                aria-label={`Share ${title}`}
-                className="rounded-xl bg-white p-2.5 shadow-lg transition-transform hover:scale-105"
-              >
-                <Share2 size={16} />
-              </button>
-            )}
+        {/* Favorite Only */}
+        {handleFavorite && (
+          <div
+            onClick={stopCardClick}
+            className="absolute bottom-3 right-2.5 z-10 rounded-xl shadow-lg"
+          >
+            <FavoriteButton
+              propertyId={id}
+              isUserFavorited={isUserFavorited}
+              onToggleFavorite={handleFavorite}
+              size={15}
+              favoriteCount={favorite_count}
+            />
           </div>
         )}
       </div>
@@ -425,18 +409,37 @@ function PropertyCardComponent(props: PropertiesCardProps) {
 
         {/* Title & Location */}
         <div className="mb-4">
-          <h3 className="line-clamp-1 text-[16px] font-extrabold tracking-tight text-[#291707] transition-colors group-hover:text-[#966000] sm:text-[17px]">
-            {title}
-          </h3>
+          {/* Property Title with Hover Tooltip */}
+          <div className="group/title relative min-w-0">
+            <h3 className="line-clamp-1 cursor-pointer text-[16px] font-extrabold tracking-tight text-[#291707] transition-colors group-hover:text-[#966000] sm:text-[17px]">
+              {title}
+            </h3>
 
-          <div className="mt-2 flex items-center gap-1.5 text-sm text-[#291707]">
-            <MapPin
-              size={15}
-              className="shrink-0 text-[#bd8300]"
-            />
-            <p className="line-clamp-1">
-              {location || 'Location unavailable'}
-            </p>
+            {/* Full Property Name Tooltip */}
+            <div className="pointer-events-none invisible absolute left-0 top-full z-30 mt-2 max-w-[280px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium leading-relaxed text-black opacity-0 shadow-xl transition-opacity duration-200 group-hover/title:visible group-hover/title:opacity-100">
+              {title}
+            </div>
+          </div>
+
+          {/* Location + Share Button */}
+          <div className="mt-2 flex items-center justify-between gap-2 text-sm text-[#291707]">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <MapPin size={15} className="shrink-0 text-[#bd8300]" />
+              <p className="line-clamp-1">
+                {location || 'Location unavailable'}
+              </p>
+            </div>
+
+            {handleShare && (
+              <button
+                type="button"
+                onClick={handleShareClick}
+                aria-label={`Share ${title}`}
+                className="shrink-0 rounded-lg border border-gray-200 bg-white p-2 text-[#291707] shadow-sm transition hover:bg-gray-100"
+              >
+                <Share2 size={16} />
+              </button>
+            )}
           </div>
         </div>
 

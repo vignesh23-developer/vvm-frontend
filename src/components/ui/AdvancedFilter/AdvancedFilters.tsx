@@ -87,7 +87,7 @@ const defaultAmenities: string[] = [
   'Clubhouse',
   'Playground',
 ]
-const defaultVerifiedOptions: string[] = ['Verified Only', 'All Properties']
+const defaultVerifiedOptions: string[] = ['Verified', 'Not Verified']
 const defaultFeaturedOptions: string[] = ['Featured Properties', 'Premium Properties']
 const defaultFurnishing: string[] = ['Fully-Furnished', 'Semi-Furnished', 'Unfurnished']
 const defaultFacing: string[] = ['North', 'South', 'East', 'West', 'North-East', 'North-West', 'South-East', 'South-West']
@@ -390,7 +390,7 @@ export default function AdvancedFilters({
       </AnimatePresence>
 
       {/* Desktop Filter Toggle Button - When Closed */}
-      {!isOpen && !hideTriggerButton && (
+      {/* {!isOpen && !hideTriggerButton && (
         <button
           onClick={onToggle}
           className="hidden lg:flex fixed right-6 top-24 z-40 bg-[#2a1407] text-white px-4 py-3 rounded-full shadow-xl items-center gap-2 font-bold hover:bg-[#2a1407] transition-all transform hover:scale-105"
@@ -403,7 +403,7 @@ export default function AdvancedFilters({
             </span>
           )}
         </button>
-      )}
+      )} */}
 
       {/* Mobile Filter Sidebar - Toggleable */}
       <AnimatePresence>
@@ -879,6 +879,39 @@ function FilterContent({
               </div>
             </FilterSection>
           )}
+
+
+          {/* Verified Filter */}
+          <FilterSection
+            title="Verification Status"
+            isExpanded={expandedSections.verified}
+            onToggle={() => toggleSection('verified')}
+          >
+            <div className="space-y-2">
+              {verifiedOptions.map(option => (
+                <label
+                  key={option}
+                  className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
+                >
+                  <input
+                    type="checkbox"
+                    checked={filters.verified.includes(option)}
+                    onChange={() =>
+                      updateFilter(
+                        'verified',
+                        filters.verified.includes(option) ? [] : [option]
+                      )
+                    }
+                    className="w-4 h-4 accent-yellow-600 border-gray-300 rounded focus:ring-yellow-500 cursor-pointer"
+                  />
+                  <span className="text-sm text-gray-700">
+                    {option}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </FilterSection>
+
 
           {/* 5. Sort By */}
           <FilterSection

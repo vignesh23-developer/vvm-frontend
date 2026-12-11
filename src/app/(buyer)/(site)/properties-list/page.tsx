@@ -438,29 +438,105 @@ const PropertiesListPage = () => {
     router.push(detailsPath)
   }
 
+  const [favoriteOverrides, setFavoriteOverrides] = useState<Record<string, boolean>>({})
+
+
   const handleFavorite = async (propertyId: string) => {
-    try {
-      const response = await postMethod(appEndpoints.toggleFavorite, { entity_type: 'property', entity_id: propertyId })
-      await Promise.all([mutateProperties(), shouldUseAdvancedResults ? mutateSearchedProperties() : Promise.resolve()])
-    } catch (err) {
-      console.error('Error updating favorite:', err)
+    if (!propertyId) return
+
+    if (!token) {
+      openLoginModal({ next: `/propertyDetails/${propertyId}` })
+      return
     }
-  }
 
-  const handleShare = async (url?: string) => {
-    const shareUrl = url || (typeof window !== 'undefined' ? window.location.href : '')
+    const property = displayedProperties.find(
+      (item: any) => String(item.id) === String(propertyId)
+    )
+
+    const previousFavorite =
+      favoriteOverrides[propertyId] ?? Boolean(property?.is_user_favorite)
+
+    const nextFavorite = !previousFavorite
+
+    // Update heart immediately
+    setFavoriteOverrides(prev => ({
+      ...prev,
+      [propertyId]: nextFavorite,
+    }))
 
     try {
-      if (navigator.share) {
-        await navigator.share({ url: shareUrl })
-      } else {
-        await navigator.clipboard.writeText(shareUrl)
-        toast.success('Link copied to clipboard')
+      const response = await postMethod(appEndpoints.toggleFavorite, {
+        entity_type: 'property',
+        entity_id: propertyId,
+      })
+
+      if (response.error) {
+        setFavoriteOverrides(prev => ({
+          ...prev,
+          [propertyId]: previousFavorite,
+        }))
+        toast.error(response.message || 'Failed to update favorite')
+        return
       }
+
+      toast.success(nextFavorite ? 'Added to favorites' : 'Removed from favorites')
+
+      await Promise.all([
+        mutateProperties(),
+        shouldUseAdvancedResults ? mutateSearchedProperties() : Promise.resolve(),
+      ])
     } catch (err) {
-      console.error('Share failed', err)
+      setFavoriteOverrides(prev => ({
+        ...prev,
+        [propertyId]: previousFavorite,
+      }))
+
+      console.error('Failed to toggle favorite:', err)
+      toast.error('Unable to update favorite right now')
     }
   }
+
+
+
+  const [shareUrl, setShareUrl] = useState<string | null>(null)
+
+  const handleShare = (url?: string) => {
+    const resolvedUrl = new URL(
+      url || window.location.href,
+      window.location.origin
+    ).toString()
+
+    setShareUrl(resolvedUrl)
+  }
+
+  const handleCopyShareLink = async () => {
+    if (!shareUrl) return
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl)
+      } else {
+        const textArea = document.createElement('textarea')
+        textArea.value = shareUrl
+        textArea.style.position = 'fixed'
+        textArea.style.left = '-9999px'
+        document.body.appendChild(textArea)
+        textArea.select()
+
+        const copied = document.execCommand('copy')
+        document.body.removeChild(textArea)
+
+        if (!copied) throw new Error('Copy failed')
+      }
+
+      toast.success('Property link copied!')
+      setShareUrl(null)
+    } catch (error) {
+      console.error('Copy link failed:', error)
+      toast.error('Unable to copy link')
+    }
+  }
+
 
   // console.log('PropertiesListPage render:', { properties, total, isLoadingProperties, error })
 
@@ -634,9 +710,8 @@ const PropertiesListPage = () => {
                 {/* Filter Button */}
                 <button
                   onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                  className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${
-                    isFiltersOpen ? 'bg-[#2a1407] text-white shadow-md' : 'bg-yellow-50 text-[#2a1407] hover:bg-yellow-100'
-                  } cursor-pointer`}
+                  className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${isFiltersOpen ? 'bg-[#2a1407] text-white shadow-md' : 'bg-yellow-50 text-[#2a1407] hover:bg-yellow-100'
+                    } cursor-pointer`}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path
@@ -856,7 +931,9 @@ const PropertiesListPage = () => {
                         onPrimaryAction={() => handlePropertyClick(property.id)}
                         handleFavorite={handleFavorite}
                         handleShare={() => handleShare(`/propertyDetails/${property.id}`)}
-                        isUserFavorited={property.is_user_favorite}
+                        isUserFavorited={
+                          favoriteOverrides[String(property.id)] ?? property.is_user_favorite
+                        }
                         isVerified={property.approval_status === 'APPROVED'}
                         isAdmin={isAdmin}
                         admin_visibility={property.admin_visibility !== false}
@@ -869,17 +946,151 @@ const PropertiesListPage = () => {
               )}
             </>
 
+
             {/* Pagination */}
             {totalPages > 1 && (
               <div className="mt-8 flex justify-center">
-                <Pagination totalItems={totalResults} itemsPerPage={limit} currentPage={page} onPageChange={changePage} />
+                <Pagination
+                  totalItems={totalResults}
+                  itemsPerPage={limit}
+                  currentPage={page}
+                  onPageChange={changePage}
+                />
               </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* Custom Share Modal */}
+      <AnimatePresence>
+        {shareUrl && (
+          <motion.div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShareUrl(null)}
+          >
+            <motion.div
+              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="mb-5 flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-bold text-[#291707]">
+                    Share Property
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Share this property with others
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShareUrl(null)}
+                  aria-label="Close share popup"
+                  className="rounded-full p-2 text-gray-500 hover:bg-gray-100"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="mb-5 grid grid-cols-3 gap-4">
+                <button
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-yellow-50"
+                >
+                  <span className="text-2xl">🔗</span>
+                  <span className="text-xs font-semibold text-gray-700">
+                    Copy Link
+                  </span>
+                </button>
+
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(shareUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-green-50"
+                >
+                  <span className="text-2xl">💬</span>
+                  <span className="text-xs font-semibold text-gray-700">
+                    WhatsApp
+                  </span>
+                </a>
+
+                <a
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent('Check out this property')}&body=${encodeURIComponent(shareUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-red-50"
+                >
+                  <span className="text-2xl">✉️</span>
+                  <span className="text-xs font-semibold text-gray-700">
+                    Gmail
+                  </span>
+                </a>
+
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-blue-50"
+                >
+                  <span className="text-2xl font-bold text-blue-600">f</span>
+                  <span className="text-xs font-semibold text-gray-700">
+                    Facebook
+                  </span>
+                </a>
+
+                <a
+                  href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent('Check out this property')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-sky-50"
+                >
+                  <span className="text-2xl">➤</span>
+                  <span className="text-xs font-semibold text-gray-700">
+                    Telegram
+                  </span>
+                </a>
+
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-blue-50"
+                >
+                  <span className="text-2xl font-bold text-blue-700">in</span>
+                  <span className="text-xs font-semibold text-gray-700">
+                    LinkedIn
+                  </span>
+                </a>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                <p className="min-w-0 flex-1 truncate text-xs text-gray-600">
+                  {shareUrl}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  className="shrink-0 rounded-lg bg-[#291707] px-3 py-2 text-xs font-semibold text-white hover:bg-[#49301b]"
+                >
+                  Copy
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }
 
 export default PropertiesListPage
+
