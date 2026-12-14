@@ -92,7 +92,7 @@ const defaultFeaturedOptions: string[] = ['Featured Properties', 'Premium Proper
 const defaultFurnishing: string[] = ['Fully-Furnished', 'Semi-Furnished', 'Unfurnished']
 const defaultFacing: string[] = ['North', 'South', 'East', 'West', 'North-East', 'North-West', 'South-East', 'South-West']
 const defaultParking: string[] = ['Covered', 'Open', 'Two Wheeler', 'Four Wheeler', 'No Parking']
-const defaultSortOptions: { value: string; label: string }[] = [
+export const SORT_OPTIONS = [
   { value: 'relevance', label: 'Relevance' },
   { value: 'price_asc', label: 'Price: Low to High' },
   { value: 'price_desc', label: 'Price: High to Low' },
@@ -245,6 +245,8 @@ export default function AdvancedFilters({
     { label: 'Above ₹80L', min: 8000000, max: null },
   ]
 
+  
+
   // Property Types (e.g., Apartment/Villa) and Property Categories (master categories) are different.
   // - `propertyType` is used for `property_type` query param.
   // - `propertyCategoryId` is used for `property_category_id` query param (expects IDs).
@@ -267,7 +269,6 @@ export default function AdvancedFilters({
   const furnishingOptions = transformFilterBuckets((activeBackendFilters as any).furnishing)
   const facingOptions = defaultFacing // still local; backend doesn't provide facing aggregations
   const parkingOptions = transformFilterBuckets((activeBackendFilters as any).parking)
-  const sortOptions = defaultSortOptions
 
   const toggleSection = (section: string) => {
     setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }))
@@ -382,7 +383,6 @@ export default function AdvancedFilters({
               furnishingOptions={furnishingOptions}
               facingOptions={facingOptions}
               parkingOptions={parkingOptions}
-              sortOptions={sortOptions}
               pageType={pageType}
             />
           </motion.div>
@@ -470,7 +470,6 @@ export default function AdvancedFilters({
                 furnishingOptions={furnishingOptions}
                 facingOptions={facingOptions}
                 parkingOptions={parkingOptions}
-                sortOptions={sortOptions}
                 pageType={pageType}
               />
             </motion.div>
@@ -508,7 +507,6 @@ function FilterContent({
   furnishingOptions,
   facingOptions,
   parkingOptions,
-  sortOptions,
   pageType = 'property',
 }: {
   filters: FilterState
@@ -537,7 +535,6 @@ function FilterContent({
   furnishingOptions: string[]
   facingOptions: string[]
   parkingOptions: string[]
-  sortOptions: { value: string; label: string }[]
   pageType?: 'property' | 'agency' | 'ads-list'
 
 }) {
@@ -911,67 +908,6 @@ function FilterContent({
               ))}
             </div>
           </FilterSection>
-
-
-          {/* 5. Sort By */}
-          <FilterSection
-            title="Sort By"
-            isExpanded={expandedSections.sortBy ?? true}
-            onToggle={() => toggleSection('sortBy')}
-          >
-            <div className="space-y-2">
-              {sortOptions.map(option => {
-                const isSelected = filters.sortBy === option.value
-
-                return (
-                  <label
-                    key={option.value}
-                    className={cn(
-                      'flex items-center gap-3 cursor-pointer p-3 rounded-lg border transition-all',
-                      isSelected
-                        ? 'bg-yellow-50 border-yellow-500'
-                        : 'bg-white border-gray-200 hover:bg-gray-50'
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="sortBy"
-                      value={option.value}
-                      checked={isSelected}
-                      onChange={() => updateFilter('sortBy', option.value)}
-                      className="sr-only"
-                    />
-
-                    <span
-                      className={cn(
-                        'w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0',
-                        isSelected ? 'border-yellow-600' : 'border-gray-400'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'w-2.5 h-2.5 rounded-full bg-yellow-600 transition-transform',
-                          isSelected ? 'scale-100' : 'scale-0'
-                        )}
-                      />
-                    </span>
-
-                    <span
-                      className={cn(
-                        'text-sm',
-                        isSelected
-                          ? 'font-semibold text-[#2a1407]'
-                          : 'text-gray-700'
-                      )}
-                    >
-                      {option.label}
-                    </span>
-                  </label>
-                )
-              })}
-            </div>
-          </FilterSection>
-
         </div>
       </>
     )

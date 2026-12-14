@@ -89,6 +89,13 @@ interface FilterState {
   radius?: string
 }
 
+const SORT_OPTIONS = [
+  { value: 'relevance', label: 'Relevance' },
+  { value: 'price_asc', label: 'Price: Low to High' },
+  { value: 'price_desc', label: 'Price: High to Low' },
+  { value: 'newest', label: 'Newest First' },
+]
+
 const PropertiesListPage = () => {
   const t = useTranslations()
   const router = useRouter()
@@ -865,6 +872,23 @@ const PropertiesListPage = () => {
                 </span>
               ))}
               <div className="ml-auto flex items-center gap-2">
+                <select
+                  value={filters.sortBy || 'relevance'}
+                  onChange={e => {
+                    setPage(1)
+                    setFilters(prev => ({
+                      ...prev,
+                      sortBy: e.target.value,
+                    }))
+                  }}
+                  className="rounded-lg border border-yellow-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 outline-none focus:border-yellow-500 cursor-pointer"
+                >
+                  {SORT_OPTIONS.map(option => (
+                    <option key={option.value} value={option.value}>
+                      Sort By: {option.label}
+                    </option>
+                  ))}
+                </select>
                 <span className="hidden sm:inline text-xs text-gray-500">
                   {totalResults} {t('PropertiesList.results_found')}
                 </span>

@@ -5,7 +5,7 @@ import { PropertyCreationFormValues } from '../page'
 import FormikTextField from '@/components/ui/Formik/FormikTextField/FormikTextField'
 import LocationPickerModal, { AddressParts } from '@/components/ui/map/LocationPickerModal'
 import LocationSearchBox from '@/components/ui/map/LocationSearchInput'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Button from '@/components/ui/CustomComponent/Button/Button'
 import { Pin } from 'lucide-react'
 import { PropertyCategory } from '@/app/(seller)/properties-registration/(dto)/properties_registration_dto'
@@ -24,6 +24,24 @@ export default function Step2LocationPrice({ formik, propertyCategories = [] }: 
 
   const selectedCategory = propertyCategories.find(c => c.id === values.propertyType)
   const isLayout = isLayoutCategory(selectedCategory?.name)
+
+  const isHome = selectedCategory?.name?.trim().toLowerCase() === 'house'
+
+  const propertySizeUnits = isHome
+    ? ['Sqft']
+    : ['Cent', 'Acre']
+
+  console.log('Selected Property Type ID:', values.propertyType)
+  console.log('Selected Category:', selectedCategory)
+  console.log('Selected Category Name:', selectedCategory?.name)
+
+  useEffect(() => {
+    const allowedUnits = isHome ? ['Sqft'] : ['Cent', 'Acre']
+
+    if (!allowedUnits.includes(values.unit)) {
+      setFieldValue('unit', isHome ? 'Sqft' : 'Cent')
+    }
+  }, [isHome, values.unit, setFieldValue])
 
   const toFiniteNumber = (value: unknown, fallback = 0) => {
     const n = typeof value === 'number' ? value : Number(value)
@@ -155,7 +173,7 @@ export default function Step2LocationPrice({ formik, propertyCategories = [] }: 
                   onChange={handleChange}
                   className="rounded-r-md border border-gray-300 p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
-                  {AREA_UNITS.map(u => (
+                  {propertySizeUnits.map(u => (
                     <option key={u} value={u}>
                       {u}
                     </option>

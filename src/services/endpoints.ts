@@ -74,7 +74,8 @@ export const appEndpoints = {
   updatePropertiesByID: (propertyId: string) => `/properties/${propertyId}`,
   deletePropertiesByID: (propertyId: string) => `/properties/${propertyId}`,
   getPropertyFavorite: '/properties/favorites',
-  getPropertyByID: (propertyId: string) => `/properties/${propertyId}`,
+  getPropertyByID: (propertyId: string) =>
+  `/properties/search/find-property/${propertyId}`,
   updateProperty: (propertyId: string) => `/properties/${propertyId}`,
   updatePropertyStatus: (propertyId: string) => `/properties/${propertyId}/status`,
   deleteProperty: (propertyId: string) => `/properties/${propertyId}`,

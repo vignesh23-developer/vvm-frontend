@@ -1,3 +1,4 @@
+
 'use client'
 
 import Image from 'next/image'
@@ -68,6 +69,7 @@ const About = () => {
         <div className="absolute -top-24 -left-16 h-64 w-64 rounded-full bg-[#f3d5b5]/60 blur-3xl" />
         <div className="absolute -bottom-32 right-0 h-72 w-72 rounded-full bg-[#d8c0ae]/40 blur-3xl" />
       </div>
+
       <motion.div
         className="mx-auto grid max-w-7xl items-start gap-12 px-6 lg:grid-cols-[0.95fr_1.05fr]"
         variants={containerVariants}
@@ -77,7 +79,6 @@ const About = () => {
       >
         {/* Left side - Image Grid */}
         <motion.div className="relative grid grid-cols-2 grid-rows-2 gap-4" variants={itemVariants}>
-          {/* Soft background glow */}
           <div
             className="pointer-events-none absolute -inset-6 rounded-3xl 
                bg-gradient-to-br from-[#f7e8d9] via-transparent to-transparent 
@@ -95,9 +96,14 @@ const About = () => {
                  border border-white/60 bg-white 
                  shadow-[0_20px_50px_rgba(42,32,21,0.08)]"
             >
-              <Image src={value.src} alt={value.alt} width={value.width} height={value.height} className="h-full w-full object-cover" />
+              <Image
+                src={value.src}
+                alt={value.alt}
+                width={value.width}
+                height={value.height}
+                className="h-full w-full object-cover"
+              />
 
-              {/* Subtle image overlay */}
               <div
                 className="pointer-events-none absolute inset-0 
                    bg-gradient-to-t from-black/15 via-transparent to-transparent"
@@ -117,10 +123,20 @@ const About = () => {
             whileInView={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
             animate={{
-              boxShadow: ['0 0 16px rgba(46,28,12,0.15)', '0 0 26px rgba(46,28,12,0.28)', '0 0 16px rgba(46,28,12,0.15)'],
+              boxShadow: [
+                '0 0 16px rgba(46,28,12,0.15)',
+                '0 0 26px rgba(46,28,12,0.28)',
+                '0 0 16px rgba(46,28,12,0.15)',
+              ],
             }}
           >
-            <Image src="/logo-about.png" alt="Vaazhga Valamudan" width={250} height={250} className="h-25 w-25 object-contain" />
+            <Image
+              src="/logo-about.png"
+              alt="Vaazhga Valamudan"
+              width={250}
+              height={250}
+              className="h-25 w-25 object-contain"
+            />
           </motion.div>
         </motion.div>
 
@@ -136,68 +152,60 @@ const About = () => {
             {t('About.header')}
           </motion.h1>
 
-          {/* <motion.h2 variants={itemVariants} className="text-3xl sm:text-4xl font-extrabold leading-tight text-[#2b1b12]">
-            {t('About.title')}
-          </motion.h2> */}
-
           <motion.div variants={itemVariants} className="text-base leading-relaxed text-[#4b3727]">
             <MarkdownRenderer content={t('About.description')} className="space-y-4" />
           </motion.div>
+        </motion.div>
 
-          {/* <motion.div variants={itemVariants} className="grid gap-4 sm:grid-cols-3">
-            {highlightPillars.map((pillar, index) => {
-              const Icon = pillar.icon
-              return (
-                <motion.div
-                  key={pillar.title}
-                  variants={itemVariants}
-                  whileHover={{ y: -6 }}
-                  className="group flex h-full flex-col gap-2 rounded-2xl border border-[#cfae78]/40 bg-white/80 p-5 text-left shadow-sm transition"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f4e1c2] text-[#7a4a1d]">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="text-lg font-semibold text-[#2b1b12]">{pillar.title}</h3>
-                  <p className="text-sm leading-relaxed text-[#5c4533]">{pillar.description}</p>
-                </motion.div>
-              )
-            })}
-          </motion.div> */}
+        {/* Gallery Section */}
+        <motion.div
+          variants={itemVariants}
+          className="lg:col-span-2 mt-4 w-full"
+        >
+          <div className="mb-8 text-center">
+            <span className="inline-flex rounded-full border border-[#b8864b]/40 bg-white/70 px-5 py-2 text-sm font-semibold uppercase tracking-wider text-[#7a4a1d]">
+              Our Gallery
+            </span>
 
-          {/* <motion.div variants={itemVariants} className="grid gap-4 sm:grid-cols-3">
-            {stats.map(stat => (
+            <h2 className="mt-4 text-3xl font-bold text-[#2b1b12] sm:text-4xl">
+              Explore Our Property Gallery
+            </h2>
+
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#6b5542] sm:text-base">
+              Discover a collection of properties, homes, plots and layouts
+              available through Vaazhga Valamudan.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {aboutImage.map((value, index) => (
               <motion.div
-                key={stat.label}
+                key={`gallery-${index}`}
                 variants={itemVariants}
-                className="rounded-2xl border border-white/60 bg-[#2b1b12] px-5 py-6 text-center text-white shadow-lg shadow-[#2b1b12]/30"
+                whileHover={{ y: -7, scale: 1.02 }}
+                transition={{ duration: 0.3 }}
+                className="group relative h-64 overflow-hidden rounded-2xl border border-[#e8d7c4] bg-white shadow-[0_12px_35px_rgba(42,32,21,0.10)]"
               >
-                <p className="text-3xl font-bold">{stat.value}</p>
-                <p className="mt-1 text-xs uppercase tracking-wide text-white/70">{stat.label}</p>
+                <Image
+                  src={value.src}
+                  alt={value.alt}
+                  width={value.width}
+                  height={value.height}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+
+                <div className="absolute bottom-0 left-0 w-full p-5">
+                  <h3 className="text-lg font-semibold text-white">
+                    {value.alt}
+                  </h3>
+                </div>
               </motion.div>
             ))}
-          </motion.div> */}
-
-          {/* <motion.div variants={itemVariants} className="flex flex-col justify-center gap-3 sm:flex-row sm:items-center"> */}
-          {/* <motion.div variants={itemVariants} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}> */}
-          {/* <Button
-                type="button"
-                className="flex items-center gap-2 rounded-2xl bg-[#2b1b12] px-7 py-3 text-base font-semibold text-white shadow-lg shadow-[#2b1b12]/30"
-              >
-                {t('About.explore_more')}
-              </Button>
-            </motion.div> */}
-          {/* <motion.div variants={itemVariants} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-              <Button
-                type="button"
-                className="flex items-center gap-2 rounded-2xl border border-[#2b1b12] px-7 py-3 text-base font-semibold text-[#2b1b12] shadow-sm"
-              >
-                <CalendarDays className="h-5 w-5" />
-                {t('About.schedule_consultation', { defaultValue: 'Schedule a consultation' })}
-              </Button>
-            </motion.div> */}
+          </div>
         </motion.div>
       </motion.div>
-      {/* </motion.div> */}
     </section>
   )
 }
