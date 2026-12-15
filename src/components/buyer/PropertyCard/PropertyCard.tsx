@@ -368,9 +368,11 @@ function PropertyCardComponent(props: PropertiesCardProps) {
           )}
 
           {verified && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/60 bg-white/95 px-3 py-1.5 text-[11px] font-bold text-emerald-700 shadow-sm backdrop-blur">
-              <BadgeCheck size={14} />
-              Verified
+            <span
+              title="Verified Agent"
+              className="inline-flex items-center justify-center rounded-full border border-emerald-200 bg-white/95 p-2 text-emerald-700 shadow-sm backdrop-blur cursor-help"
+            >
+              <BadgeCheck size={16} />
             </span>
           )}
         </div>
@@ -391,6 +393,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
         {handleFavorite && (
           <div
             onClick={stopCardClick}
+            title="Favourite"
             className="absolute bottom-3 right-2.5 z-10 rounded-xl shadow-lg"
           >
             <FavoriteButton
@@ -434,7 +437,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
               <button
                 type="button"
                 onClick={handleShareClick}
-                aria-label={`Share ${title}`}
+                title="Share"
                 className="shrink-0 rounded-lg border border-gray-200 bg-white p-2 text-[#291707] shadow-sm transition hover:bg-gray-100"
               >
                 <Share2 size={16} />
