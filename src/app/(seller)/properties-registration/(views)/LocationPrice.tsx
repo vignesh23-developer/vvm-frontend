@@ -17,6 +17,7 @@ interface Step2LocationPriceProps {
 }
 
 const AREA_UNITS = ['Sqft', 'Cent', 'Acre'] as const
+const LAYOUT_AREA_UNITS = ['Cent', 'Acre'] as const
 
 export default function Step2LocationPrice({ formik, propertyCategories = [] }: Step2LocationPriceProps) {
   const { values, errors, touched, handleChange, setFieldValue } = formik
@@ -212,11 +213,11 @@ export default function Step2LocationPrice({ formik, propertyCategories = [] }: 
                 />
                 <select
                   name="layout_area_unit"
-                  value={values.layout_area_unit || 'Sqft'}
+                  value={values.layout_area_unit === 'Acre' ? 'Acre' : 'Cent'}
                   onChange={handleChange}
                   className="rounded-r-md border border-gray-300 p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
-                  {AREA_UNITS.map(u => (
+                  {LAYOUT_AREA_UNITS.map(u => (
                     <option key={u} value={u}>
                       {u}
                     </option>
@@ -241,11 +242,11 @@ export default function Step2LocationPrice({ formik, propertyCategories = [] }: 
                 />
                 <select
                   name="layout_area_unit"
-                  value={values.layout_area_unit || 'Sqft'}
+                  value={values.layout_area_unit === 'Acre' ? 'Acre' : 'Cent'}
                   onChange={handleChange}
                   className="rounded-r-md border border-gray-300 p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
-                  {AREA_UNITS.map(u => (
+                  {LAYOUT_AREA_UNITS.map(u => (
                     <option key={u} value={u}>
                       {u}
                     </option>

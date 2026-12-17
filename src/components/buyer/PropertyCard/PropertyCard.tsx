@@ -370,7 +370,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
           {verified && (
             <span
               title="Verified Agent"
-              className="inline-flex items-center justify-center rounded-full border border-emerald-200 bg-white/95 p-2 text-emerald-700 shadow-sm backdrop-blur cursor-help"
+              className="inline-flex items-center justify-center rounded-full border border-emerald-200 bg-white/95 p-2 text-emerald-700 shadow-sm backdrop-blur"
             >
               <BadgeCheck size={16} />
             </span>
