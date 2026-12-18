@@ -10,6 +10,7 @@ interface FilterState {
   bedrooms: string[]
   bathrooms: string[]
   location: string[]
+  sub_district?: string[]
   amenities: string[]
   listingType: string[]
   status: string[]
@@ -112,6 +113,10 @@ export function usePublicPropertySearch<T = any>({
   }
   if (filters.district.length > 0) {
     params.district = filters.district[0]
+  }
+
+  if (filters.sub_district?.length) {
+    params.sub_district = filters.sub_district[0]
   }
   if (filters.state.length > 0) {
     params.state = filters.state[0]

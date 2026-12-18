@@ -59,6 +59,7 @@ interface FilterState {
   bedrooms: string[]
   bathrooms: string[]
   location: string[]
+  sub_district: string[]
   amenities: string[]
   listingType: string[]
   status: string[]
@@ -124,6 +125,7 @@ const PropertiesListPage = () => {
     bedrooms: [],
     bathrooms: [],
     location: [],
+    sub_district: [],
     amenities: [],
     listingType: [],
     status: [],
@@ -157,6 +159,35 @@ const PropertiesListPage = () => {
   const trimmedSearch = searchTerm.trim()
 
   const selectedDistrict = filters.district?.[0] ?? params.district ?? ''
+
+  const { data: subDistrictResponse, isLoading: isLoadingSubDistricts } = useSWR(
+    selectedDistrict
+      ? ['property-sub-districts', selectedDistrict] as const
+      : null,
+    ([, district]) =>
+      getMethod<any>(appEndpoints.getSubDistrictsByDistrict, { district }),
+  )
+
+  const subDistricts = useMemo(() => {
+    const response: any = subDistrictResponse
+
+    const raw =
+      response?.data?.subDistricts ??
+      response?.data?.data?.subDistricts ??
+      response?.subDistricts ??
+      []
+
+    if (!Array.isArray(raw)) return []
+
+    return Array.from(
+      new Set(
+        raw
+          .map((item: unknown) => String(item).trim())
+          .filter(Boolean),
+      ),
+    ).sort((a, b) => a.localeCompare(b))
+  }, [subDistrictResponse])
+
 
   // District dropdown options
   const { data: districtSummaryResponse } = useSWR(['property-district-summary', 500] as const, ([, limit]) =>
@@ -239,6 +270,7 @@ const PropertiesListPage = () => {
       filters.bedrooms,
       filters.bathrooms,
       filters.location,
+      filters.sub_district,
       filters.amenities,
       filters.listingType,
       filters.status,
@@ -286,6 +318,7 @@ const PropertiesListPage = () => {
       filters.bedrooms,
       filters.bathrooms,
       filters.location,
+      filters.sub_district,
       filters.amenities,
       filters.listingType,
       filters.status,
@@ -582,6 +615,7 @@ const PropertiesListPage = () => {
       bedrooms: [],
       bathrooms: [],
       location: [],
+      sub_district: [],
       amenities: [],
       listingType: [],
       status: [],
@@ -659,7 +693,12 @@ const PropertiesListPage = () => {
                     onChange={e => {
                       const v = e.target.value
                       setPage(1)
-                      setFilters(prev => ({ ...prev, district: v ? [v] : [] }))
+
+                      setFilters(prev => ({
+                        ...prev,
+                        district: v ? [v] : [],
+                        sub_district: [],
+                      }))
                     }}
                     className="block w-full px-4 py-3 bg-transparent border-none rounded-xl text-gray-900 focus:ring-0 sm:text-base"
                   >
@@ -668,6 +707,38 @@ const PropertiesListPage = () => {
                     {districts.map(d => (
                       <option key={d} value={d}>
                         {d}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Sub-District Dropdown */}
+                <div className="w-full md:w-64 px-2 md:px-0">
+                  <select
+                    value={filters.sub_district?.[0] ?? ''}
+                    disabled={!selectedDistrict || isLoadingSubDistricts}
+                    onChange={e => {
+                      const value = e.target.value
+                      setPage(1)
+
+                      setFilters(prev => ({
+                        ...prev,
+                        sub_district: value ? [value] : [],
+                      }))
+                    }}
+                    className="block w-full px-4 py-3 bg-transparent border-none rounded-xl text-gray-900 focus:ring-0 sm:text-base disabled:opacity-50"
+                  >
+                    <option value="">
+                      {!selectedDistrict
+                        ? 'Select District First'
+                        : isLoadingSubDistricts
+                          ? 'Loading Sub-Districts...'
+                          : 'All Sub-Districts'}
+                    </option>
+
+                    {subDistricts.map((subDistrict: string) => (
+                      <option key={subDistrict} value={subDistrict}>
+                        {subDistrict}
                       </option>
                     ))}
                   </select>
@@ -804,6 +875,24 @@ const PropertiesListPage = () => {
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
                     ×
+                  </button>
+                </span>
+              ))}
+              {(filters.sub_district || []).map(subDistrict => (
+                <span
+                  key={subDistrict}
+                  className="px-3 py-1 bg-yellow-500/90 text-[#2a1407] rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm"
+                >
+                  {subDistrict}
+                  <button
+                    onClick={() => {
+                      setFilters(prev => ({
+                        ...prev,
+                        sub_district: [],
+                      }))
+                    }}
+                    className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
+                  >
                   </button>
                 </span>
               ))}

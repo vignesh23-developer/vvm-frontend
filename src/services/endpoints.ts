@@ -61,6 +61,7 @@ export const appEndpoints = {
   getSearchByProperties: '/search/properties',
   getAllPropertiesList: '/properties/search/list',
   getAllPropertyDistrictSummary: '/properties/search/district-summary',
+  getSubDistrictsByDistrict: '/properties/search/sub-districts',
   // New Search Service Endpoints
   publicSearchProperties: '/search/properties',
   publicSearchPropertyFilters: '/search/properties-filters',

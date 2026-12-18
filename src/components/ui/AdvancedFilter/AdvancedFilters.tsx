@@ -15,6 +15,7 @@ interface FilterState {
   bedrooms: string[]
   bathrooms: string[]
   location: string[]
+  sub_district: string[]
   amenities: string[]
   listingType: string[]
   status: string[]
@@ -245,7 +246,7 @@ export default function AdvancedFilters({
     { label: 'Above ₹80L', min: 8000000, max: null },
   ]
 
-  
+
 
   // Property Types (e.g., Apartment/Villa) and Property Categories (master categories) are different.
   // - `propertyType` is used for `property_type` query param.
@@ -289,6 +290,7 @@ export default function AdvancedFilters({
     (filters.bedrooms.length > 0 ? 1 : 0) +
     (filters.bathrooms.length > 0 ? 1 : 0) +
     (filters.location.length > 0 ? 1 : 0) +
+    (filters.sub_district.length > 0 ? 1 : 0) +
     (filters.amenities.length > 0 ? 1 : 0) +
     (filters.listingType.length > 0 ? 1 : 0) +
     (filters.status.length > 0 ? 1 : 0) +
@@ -541,6 +543,37 @@ function FilterContent({
   const [sizeUnit, setSizeUnit] = useState<'sqft' | 'cent'>('sqft')
   const SQFT_PER_CENT = 435.6
 
+  // Fetch Sub-Districts based on selected District
+  const selectedDistrict = filters.district?.[0] ?? ''
+
+  const { data: subDistrictResponse, isLoading: isLoadingSubDistricts } = useSWR(
+    pageType === 'property' && selectedDistrict
+      ? ['property-sub-districts', selectedDistrict] as const
+      : null,
+    ([, district]) =>
+      getMethod<any>(appEndpoints.getSubDistrictsByDistrict, { district }),
+  )
+
+  const subDistricts = (() => {
+    const response: any = subDistrictResponse
+
+    const raw =
+      response?.data?.subDistricts ??
+      response?.data?.data?.subDistricts ??
+      response?.subDistricts ??
+      []
+
+    if (!Array.isArray(raw)) return []
+
+    return Array.from(
+      new Set(
+        raw
+          .map((item: unknown) => String(item).trim())
+          .filter(Boolean),
+      ),
+    ).sort((a, b) => a.localeCompare(b))
+  })()
+
   if (pageType === 'property') {
     function onFilterChange(nextFilters: FilterState) {
       onFiltersChange(nextFilters)
@@ -627,6 +660,51 @@ function FilterContent({
                     </span>
                   </label>
                 ))}
+              </div>
+            </FilterSection>
+          )}
+
+                    {/* Sub-District Filter */}
+          {pageType === 'property' && (
+            <FilterSection
+              title="Sub-District"
+              isExpanded={expandedSections.subDistrict ?? true}
+              onToggle={() => toggleSection('subDistrict')}
+            >
+              <div className="space-y-2">
+                <select
+                  value={filters.sub_district?.[0] ?? ''}
+                  disabled={!selectedDistrict || isLoadingSubDistricts}
+                  onChange={e => {
+                    const value = e.target.value
+
+                    onFiltersChange({
+                      ...filters,
+                      sub_district: value ? [value] : [],
+                    })
+                  }}
+                  className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                >
+                  <option value="">
+                    {!selectedDistrict
+                      ? 'Select District First'
+                      : isLoadingSubDistricts
+                        ? 'Loading Sub-Districts...'
+                        : 'All Sub-Districts'}
+                  </option>
+
+                  {subDistricts.map((subDistrict: string) => (
+                    <option key={subDistrict} value={subDistrict}>
+                      {subDistrict}
+                    </option>
+                  ))}
+                </select>
+
+                {selectedDistrict && !isLoadingSubDistricts && subDistricts.length === 0 && (
+                  <p className="text-xs text-gray-500">
+                    No Sub-Districts available for this District.
+                  </p>
+                )}
               </div>
             </FilterSection>
           )}

@@ -55,6 +55,7 @@ interface FilterState {
   bedrooms: string[]
   bathrooms: string[]
   location: string[]
+  sub_district: string[]
   amenities: string[]
   listingType: string[]
   status: string[]
@@ -101,6 +102,7 @@ function AdsListPageContent() {
     bedrooms: [],
     bathrooms: [],
     location: [],
+    sub_district: [],
     amenities: [],
     listingType: [],
     status: [],
@@ -273,6 +275,7 @@ function AdsListPageContent() {
       bedrooms: [],
       bathrooms: [],
       location: [],
+      sub_district: [],
       amenities: [],
       listingType: [],
       status: [],
