@@ -66,7 +66,7 @@ const AnniversaryBanner = () => {
   )
 
   return (
-    <div className="anniversary-banner relative z-[60] flex h-[58px] w-full items-center overflow-hidden border-y border-yellow-400/50 bg-gradient-to-r from-[#1b0a03] via-[#51250b] to-[#1b0a03] shadow-[0_5px_25px_rgba(0,0,0,0.4)]">
+    <div className="anniversary-banner sticky top-16 z-[40] flex h-[58px] w-full items-center overflow-hidden border-y border-yellow-400/50 bg-gradient-to-r from-[#1b0a03] via-[#51250b] to-[#1b0a03] shadow-[0_5px_25px_rgba(0,0,0,0.4)]">
 
       {/* Animated Gold Border */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-yellow-200 to-transparent opacity-90" />
