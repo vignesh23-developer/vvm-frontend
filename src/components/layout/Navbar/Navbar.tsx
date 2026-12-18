@@ -55,8 +55,8 @@ interface NavbarProps {
 const NAV_LINKS = [
   { label: 'home', href: '/' },
   { label: 'properties', href: '/properties-list' },
-  { label: 'agents', href: '/agents-list' },
   { label: 'services', href: '/ads-list' },
+  { label: 'agents', href: '/agents-list' },
   { label: 'pricing', href: '/pricing' },
   { label: 'about_us', href: '/about' },
 ]
@@ -825,19 +825,19 @@ export default function Navbar({ logoSrc = '/logo.png', showLoginButton = true, 
                     >
                       {t('Auth.login')}
                     </button>
-                      <button
-                        type="button"
-                        onClick={() => openSignupModal()}
-                        className="group relative isolate overflow-hidden rounded-xl border border-green-300/70 bg-gradient-to-r from-lime-400 via-green-500 to-emerald-600 px-4 py-2 text-sm font-bold tracking-wide text-white shadow-[0_4px_12px_rgba(34,197,94,0.25)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-105 hover:border-lime-200 hover:brightness-110 hover:shadow-[0_0_12px_rgba(74,222,128,0.8),0_0_28px_rgba(34,197,94,0.55)] active:scale-95"
-                      >
-                        {/* Animated shine */}
-                        <span className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                    <button
+                      type="button"
+                      onClick={() => openSignupModal()}
+                      className="group relative isolate overflow-hidden rounded-xl border border-green-300/70 bg-gradient-to-r from-lime-400 via-green-500 to-emerald-600 px-4 py-2 text-sm font-bold tracking-wide text-white shadow-[0_4px_12px_rgba(34,197,94,0.25)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-105 hover:border-lime-200 hover:brightness-110 hover:shadow-[0_0_12px_rgba(74,222,128,0.8),0_0_28px_rgba(34,197,94,0.55)] active:scale-95"
+                    >
+                      {/* Animated shine */}
+                      <span className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
 
-                        {/* Button text */}
-                        <span className="relative z-10">
-                          {t('Auth.register')}
-                        </span>
-                      </button>
+                      {/* Button text */}
+                      <span className="relative z-10">
+                        {t('Auth.register')}
+                      </span>
+                    </button>
                   </>
                 )
               )}

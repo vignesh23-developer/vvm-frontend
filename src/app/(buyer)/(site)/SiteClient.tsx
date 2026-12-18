@@ -11,6 +11,16 @@ import WhyChooseUs from '@/components/buyer/LandingPage/WhyChooseUs/WhyChooseUs'
 import Button from '@/components/ui/CustomComponent/Button/Button'
 import { useTranslations } from 'next-intl'
 
+import Link from 'next/link'
+import {
+  HardHat,
+  Building2,
+  Paintbrush,
+  Wrench,
+  Scale,
+  Ruler,
+} from 'lucide-react'
+
 const AdsSlider = dynamic(() => import('@/components/buyer/LandingPage/AdsSlider/AdsSlider'), { ssr: false })
 const Testimonials = dynamic(() => import('@/components/buyer/LandingPage/Testimonials/Testimonials'), { ssr: false })
 const PropertyVideos = dynamic(() => import('@/components/buyer/LandingPage/PropertyVideos/PropertyVideos'), { ssr: false })
@@ -24,6 +34,15 @@ const sectionVariants: Variants = {
     transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
   },
 }
+
+const popularServices = [
+  { name: 'Civil Engineers', icon: HardHat, description: 'Professional civil engineering services' },
+  { name: 'Architects', icon: Ruler, description: 'Creative home and building designs' },
+  { name: 'Building Contractors', icon: Building2, description: 'Trusted construction professionals' },
+  { name: 'Interior Designers', icon: Paintbrush, description: 'Beautiful interior design solutions' },
+  { name: 'Electrical & Plumbing', icon: Wrench, description: 'Reliable electrical and plumbing services' },
+  { name: 'Legal Services', icon: Scale, description: 'Property documentation and legal support' },
+]
 
 export default function SitePage() {
   const t = useTranslations()
@@ -72,6 +91,65 @@ export default function SitePage() {
           mutate={mutate}
         />
       </motion.div>
+
+            {/* Our Popular Services */}
+      <motion.section
+        variants={sectionVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        className="py-14 sm:py-16 bg-gray-50"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#2a1407]">
+                Our Popular Services
+              </h2>
+              <p className="text-gray-600 mt-2">
+                Find trusted professionals for all your property needs.
+              </p>
+            </div>
+
+            <Link
+              href="/ads-list"
+              className="text-[#8B5E00] font-semibold hover:text-[#2a1407] transition"
+            >
+              View All Services →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {popularServices.map((service) => {
+              const Icon = service.icon
+
+              return (
+                <Link
+                  key={service.name}
+                  href="/ads-list"
+                  className="group bg-white border border-gray-200 rounded-xl p-6 hover:border-yellow-400 hover:shadow-lg transition-all duration-300"
+                >
+                  <div className="w-12 h-12 rounded-lg bg-yellow-50 flex items-center justify-center mb-4 group-hover:bg-yellow-100 transition">
+                    <Icon className="w-6 h-6 text-[#8B5E00]" />
+                  </div>
+
+                  <h3 className="text-lg font-bold text-[#2a1407] mb-2">
+                    {service.name}
+                  </h3>
+
+                  <p className="text-sm text-gray-600">
+                    {service.description}
+                  </p>
+
+                  <span className="inline-block mt-4 text-sm font-semibold text-[#8B5E00] group-hover:translate-x-1 transition-transform">
+                    Explore Services →
+                  </span>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      </motion.section>
 
       <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
         <ExploreProperties districtSummaryData={districtSummaryData} error={error} isLoading={isLoading} mutate={mutate} />
