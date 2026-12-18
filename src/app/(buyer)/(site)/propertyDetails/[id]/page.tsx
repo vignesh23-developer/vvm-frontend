@@ -316,10 +316,10 @@ const page = () => {
     : [propertyDetailsData?.district, propertyDetailsData?.city].filter(Boolean).join(', ') || 'xxxxx'
 
   // Name
-  const ownerNameDisplay = hasEnquiry ? propertyDetailsData?.contact_name : maskName(propertyDetailsData?.contact_name) || ''
+  const ownerNameDisplay = propertyDetailsData?.contact_name || ''
 
-  // Phone
-  const ownerPhoneDisplay = hasEnquiry ? propertyDetailsData?.contact_phone : maskPhone(propertyDetailsData?.contact_phone) || ''
+  //Number
+  const ownerPhoneDisplay = propertyDetailsData?.contact_phone || ''
 
   const handleFavorite = useCallback(
     async (propertyId: string) => {
@@ -1139,16 +1139,27 @@ const page = () => {
                           <span>Enquire</span>
                         </Button>
 
-                        {instagramReelUrl && (
-                          <a
-                            href={instagramReelUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex-1 min-w-[120px] bg-gradient-to-r from-pink-500 to-orange-500 border border-pink-200 rounded-full py-2.5 px-4 text-sm font-semibold text-white flex items-center justify-center gap-1.5 transition-all hover:from-pink-600 hover:to-orange-600 shadow-sm"
-                          >
-                            <Video size={16} />
-                            <span>Instagram Reel</span>
-                          </a>
+                        {propertyDetailsData?.has_instagram_reel && (
+                          instagramReelUrl ? (
+                            <a
+                              href={instagramReelUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex-1 min-w-[120px] bg-gradient-to-r from-pink-500 to-orange-500 border border-pink-200 rounded-full py-2.5 px-4 text-sm font-semibold text-white flex items-center justify-center gap-1.5 transition-all hover:from-pink-600 hover:to-orange-600 shadow-sm"
+                            >
+                              <Video size={16} />
+                              <span>Instagram Reel</span>
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setEnquiryModalOpen(true)}
+                              className="flex-1 min-w-[120px] bg-gray-100 border border-gray-200 rounded-full py-2.5 px-4 text-sm font-semibold text-gray-500 flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <Lock size={16} />
+                              <span>Instagram Reel Locked</span>
+                            </button>
+                          )
                         )}
 
                         {youtubeShortsUrl && (

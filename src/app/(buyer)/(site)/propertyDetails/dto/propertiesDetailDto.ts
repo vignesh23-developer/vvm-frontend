@@ -72,6 +72,7 @@ export interface PropertyDetailsResponseDto {
   reports: any[]
   enquiries: any[]
   is_user_favorite: boolean
+   has_instagram_reel?: boolean
 }
 
 export interface FeatureOption {
