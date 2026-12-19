@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useEffect, useMemo, useState, useRef, useCallback, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -171,6 +171,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
   const [selectedTab, setSelectedTab] = useState<string>()
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isSharing, setIsSharing] = useState<boolean>(false)
+  const [isContactRevealed, setIsContactRevealed] = useState(false)
   const [agentIdProperties, setAgentIdProperties] = useState<any>(null)
   const [agencyData, setAgencyData] = useState<AgentCompanyProfile | null>(null)
   const [isFetching, setIsFetching] = useState<boolean>(true)
@@ -413,9 +414,9 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
   }, [decodedName, t])
 
   const establishedYear = useMemo(() => {
-    if (!agencyData?.createdAt) return '—'
+    if (!agencyData?.createdAt) return 'â€”'
     const year = new Date(agencyData.createdAt).getFullYear()
-    return Number.isNaN(year) ? '—' : String(year)
+    return Number.isNaN(year) ? 'â€”' : String(year)
   }, [agencyData?.createdAt])
 
   const highlightStats = useMemo(
@@ -428,17 +429,17 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
       return [
         {
           label: 'Total Listings',
-          value: isLoading ? '—' : visibleListings,
+          value: isLoading ? 'â€”' : visibleListings,
           Icon: Building2,
         },
         {
           label: 'Active Properties',
-          value: isLoading ? '—' : visibleActive,
+          value: isLoading ? 'â€”' : visibleActive,
           Icon: Sparkles,
         },
         {
           label: 'Closed Properties',
-          value: agencyData?.agentStats?.totalPropertiesSold ?? '—',
+          value: agencyData?.agentStats?.totalPropertiesSold ?? 'â€”',
           Icon: Handshake,
         },
       ]
@@ -452,14 +453,14 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
   // const onlyAdminOrAgentCanViewContactDetails = isAgent || isAdmin
 
   const fullAddress = useMemo(() => {
-    // Agent & Admin → full address
+    // Agent & Admin â†’ full address
     if (onlyAdminOrAgentCanViewContactDetails) {
       const parts = [agencyData?.address_line].filter(Boolean)
 
       return parts.join(', ')
     }
 
-    // Others → only district & city
+    // Others â†’ only district & city
     return [agencyData?.district, agencyData?.city].filter(Boolean).join(', ')
   }, [
     isAgent,
@@ -474,7 +475,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
 
   const serviceRegions = useMemo(() => {
     const regions = [agencyData?.district, agencyData?.state, agencyData?.country].filter(Boolean)
-    return regions.length ? regions.join(', ') : '—'
+    return regions.length ? regions.join(', ') : 'â€”'
   }, [agencyData?.district, agencyData?.state, agencyData?.country])
 
   const contactPhone = agencyData?.contact_phone || agencyData?.user?.phoneNumber || ''
@@ -677,7 +678,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
                     </div>
                   </div>
 
-                  {(contactPhone || contactEmail) && (
+                  {isContactRevealed && (contactPhone || contactEmail) && (
                     <div className="border-t border-stone-100 bg-stone-50/50 px-6 py-4 flex flex-wrap gap-6">
                       {contactPhone && (
                         <a href={`tel:${contactPhone}`} className="flex items-center gap-2 text-sm font-semibold text-stone-700 hover:text-amber-600 transition-colors">
@@ -721,13 +722,14 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
                     >
                       <Share2 size={18} /> Share Profile
                     </button>
-                    {contactPhone && (
-                      <a
-                        href={`tel:${contactPhone}`}
+                    {(contactPhone || contactEmail) && (
+                      <button
+                        type="button"
+                        onClick={() => setIsContactRevealed(true)}
                         className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-amber-500 text-white font-bold hover:bg-amber-600 transition-all shadow-md shadow-amber-200"
                       >
                         <Phone size={18} /> Contact Agency
-                      </a>
+                      </button>
                     )}
                   </div>
                 </section>
@@ -1016,3 +1018,4 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
     </main>
   )
 }
+

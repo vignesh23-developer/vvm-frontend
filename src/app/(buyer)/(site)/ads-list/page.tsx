@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
 import useSWR from 'swr'
@@ -8,7 +8,6 @@ import { useTranslations } from 'next-intl'
 import { getMethod, postMethod } from '@/services/service'
 import { appEndpoints } from '@/services/endpoints'
 import Pagination from '@/components/ui/CustomComponent/Paginations/Pagination'
-import useAdsListHook from '@/app/(buyer)/(site)/ads-list/(hooks)/useAdsListHook'
 import { usePublicAdsSearch } from './(hooks)/usePublicAdsSearch'
 import { AdsListDto } from '@/app/(buyer)/(site)/ads-list/(dto)/AdsListDto'
 import AdvancedFilters from '@/components/ui/AdvancedFilter/AdvancedFilters'
@@ -145,46 +144,8 @@ function AdsListPageContent() {
     const handle = setTimeout(() => setDebouncedSearch(trimmedSearch), 300)
     return () => clearTimeout(handle)
   }, [trimmedSearch])
+  const shouldUseAdvancedResults = true
 
-  const hasActiveAdsFilters = useMemo(() => {
-    const arrayFilters = [
-      filters.propertyType,
-      filters.bedrooms,
-      filters.bathrooms,
-      filters.location,
-      filters.amenities,
-      filters.listingType,
-      filters.status,
-      filters.verified,
-      filters.featured,
-      filters.priceRangePreset,
-      filters.furnishing,
-      filters.facing,
-      filters.parking,
-      filters.district,
-      filters.state,
-      filters.postalCode,
-      filters.propertyCategoryId,
-      filters.category_id,
-    ]
-
-    if (arrayFilters.some(bucket => bucket.length > 0)) return true
-    if (filters.priceRange[0] > 0 || filters.priceRange[1] < 100000000) return true
-    if (filters.sizeRange[0] > 0 || filters.sizeRange[1] > 0) return true
-    if (filters.sortBy) return true
-    if (filters.isPremium) return true
-    if (filters.ownerId || filters.agentId) return true
-    if (filters.lat !== undefined || filters.lon !== undefined || !!filters.radius) return true
-
-    return false
-  }, [filters])
-
-  const { adsListData, adsListTotal, adsListFetchLoader, adsListRefresh } = useAdsListHook({
-    page,
-    limit,
-  })
-
-  const shouldUseAdvancedResults = trimmedSearch.length > 0 || hasActiveAdsFilters
   const {
     items: searchedAds,
     total: searchedTotal,
@@ -223,7 +184,8 @@ function AdsListPageContent() {
   const totalResults = searchedTotal ?? 0
   const totalPages = Math.max(1, Math.ceil((totalResults || 0) / limit))
 
-  const displayedAds: AdsListDto[] = (shouldUseAdvancedResults ? searchedAds : adsListData) ?? []
+  const displayedAds: AdsListDto[] =
+    searchedAds ?? []
   const isLoadingList = isLoadingSearchedAds
 
   const changePage = (page: number) => setPage(Math.max(1, Math.min(page, totalPages)))
@@ -251,7 +213,7 @@ function AdsListPageContent() {
     }
 
     const suggestionsSet = new Set<string>()
-    const suggestionSource = shouldUseAdvancedResults && searchedAds.length > 0 ? searchedAds : adsListData || []
+    const suggestionSource = searchedAds
 
     suggestionSource.forEach((ad: any) => {
       const candidates = [ad.title, ad.contact_name, ad.city, ad.district, ad.state]
@@ -341,8 +303,7 @@ function AdsListPageContent() {
       }
 
       toast.success('Favorite updated')
-      await Promise.all([adsListRefresh(), shouldUseAdvancedResults ? mutateSearchedAds() : Promise.resolve()])
-    } catch (err) {
+          } catch (err) {
       console.error('Failed to toggle favorite for ad', err)
       toast.error('Unable to update favorite right now')
     }
@@ -418,9 +379,8 @@ function AdsListPageContent() {
                 {/* Filter Button */}
                 <button
                   onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                  className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${
-                    isFiltersOpen ? 'bg-[#2a1407] text-white shadow-md' : 'bg-yellow-50 text-[#2a1407] hover:bg-yellow-100'
-                  } cursor-pointer`}
+                  className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${isFiltersOpen ? 'bg-[#2a1407] text-white shadow-md' : 'bg-yellow-50 text-[#2a1407] hover:bg-yellow-100'
+                    } cursor-pointer`}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path
@@ -488,7 +448,7 @@ function AdsListPageContent() {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -504,7 +464,7 @@ function AdsListPageContent() {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -520,7 +480,7 @@ function AdsListPageContent() {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -536,7 +496,7 @@ function AdsListPageContent() {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -657,3 +617,5 @@ function AdsListPage() {
 }
 
 export default AdsListPage
+
+
