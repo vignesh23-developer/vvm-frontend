@@ -272,7 +272,7 @@
   "PopularProperties": {
     "title": "Our Popular Properties",
     "badge": "Popular Now",
-    "description": "Discover premium homes with modern amenities and prime locations.",
+    "description": "Discover premium properties with modern amenities and prime locations.",
     "location": "Location",
     "bedrooms": "Bedrooms",
     "area": "Area",
@@ -281,7 +281,7 @@
   },
   "ExploreProperties": {
     "title": "Explore Your Dream Property in Tamil Nadu",
-    "description": "Discover premium homes, plots, and investment opportunities across Tamil\u00A0Nadu. Find the perfect property for your future.",
+    "description": "Discover premium properties and investment opportunities across Tamil\u00A0Nadu. Find the perfect property for your future.",
     "viewDetails": "View Details",
     "more": "See More",
     "badge": "Explore by District"
