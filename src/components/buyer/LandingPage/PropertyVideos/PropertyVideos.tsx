@@ -152,17 +152,6 @@ export default function PropertyVideos() {
       // duration: '4 min virtual tour',
     },
     {
-      id: 8,
-      url: 'https://www.youtube.com/shorts/Er2B64ulvBE?feature=shared',
-      title: t('ExploreVideo.videos.8') || 'Start Getting Real Estate Leads',
-      // category: 'Luxury',
-      gradient: 'from-yellow-600 to-yellow-500',
-      // location: 'Trichy',
-      // type: 'Apartment',
-      // bedrooms: '4BHK',
-      // duration: '4 min virtual tour',
-    },
-    {
       id: 9,
       url: 'https://www.youtube.com/shorts/zx6j0YeE_Zc?feature=shared',
       title: t('ExploreVideo.videos.9') || 'Get More Local Service Leads | How to Register Your Business Today!',
@@ -187,7 +176,7 @@ export default function PropertyVideos() {
     {
       id: 11,
       url: 'https://www.youtube.com/shorts/tAOAnRLUrng?feature=shared',
-      title: t('ExploreVideo.videos.11') || 'Sell Your Property Fast with Tamil Nadu’s Most Trusted Digital Marketplace!',
+      title: t('ExploreVideo.videos.11') || 'Sell Your Property Fast with Tamil Naduâ€™s Most Trusted Digital Marketplace!',
       // category: 'Luxury',
       gradient: 'from-yellow-600 to-yellow-500',
       // location: 'Trichy',
@@ -198,7 +187,7 @@ export default function PropertyVideos() {
     {
       id: 12,
       url: 'https://www.youtube.com/shorts/-2h0WBEqIYQ?feature=shared',
-      title: t('ExploreVideo.videos.12') || 'Stop Being Scammed! 🚫 Buy Only Aadhaar-Verified Properties here!',
+      title: t('ExploreVideo.videos.12') || 'Stop Being Scammed! ðŸš« Buy Only Aadhaar-Verified Properties here!',
       // category: 'Luxury',
       gradient: 'from-yellow-600 to-yellow-500',
       // location: 'Trichy',
@@ -404,7 +393,7 @@ export default function PropertyVideos() {
                           {showMeta ? (
                             <div className="flex items-center gap-2 text-sm text-gray-600">
                               <MapPin size={14} className="text-yellow-600" />
-                              <span>{metaParts.join(' • ')}</span>
+                              <span>{metaParts.join(' â€¢ ')}</span>
                             </div>
                           ) : null}
 

@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 import { useState, useCallback, useMemo, useEffect } from 'react'
 import useSWR from 'swr'
 import { useTranslations } from 'next-intl'
@@ -451,7 +451,7 @@ const PropertiesListPage = () => {
       displayedProperties = filteredSearch
       totalResults = typeof searchedTotal === 'number' && searchedTotal > 0 ? searchedTotal : filteredSearch.length
     } else if (!hasFiltersBesidesOffer) {
-      // Only Offer selected and ES returned nothing — filter SQL list (has offer column)
+      // Only Offer selected and ES returned nothing â€” filter SQL list (has offer column)
       displayedProperties = filteredBase
       totalResults = filteredBase.length
     } else {
@@ -732,8 +732,8 @@ const PropertiesListPage = () => {
                       {!selectedDistrict
                         ? 'Select District First'
                         : isLoadingSubDistricts
-                          ? 'Loading Sub-Districts...'
-                          : 'All Sub-Districts'}
+                          ? 'Loading `Areas...'
+                          : 'All Areas'}
                     </option>
 
                     {subDistricts.map((subDistrict: string) => (
@@ -874,7 +874,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -908,7 +908,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -924,7 +924,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -940,7 +940,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -956,7 +956,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -1108,7 +1108,7 @@ const PropertiesListPage = () => {
                   aria-label="Close share popup"
                   className="rounded-full p-2 text-gray-500 hover:bg-gray-100"
                 >
-                  ✕
+                  âœ•
                 </button>
               </div>
 
@@ -1118,7 +1118,7 @@ const PropertiesListPage = () => {
                   onClick={handleCopyShareLink}
                   className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-yellow-50"
                 >
-                  <span className="text-2xl">🔗</span>
+                  <span className="text-2xl">ðŸ”—</span>
                   <span className="text-xs font-semibold text-gray-700">
                     Copy Link
                   </span>
@@ -1130,7 +1130,7 @@ const PropertiesListPage = () => {
                   rel="noopener noreferrer"
                   className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-green-50"
                 >
-                  <span className="text-2xl">💬</span>
+                  <span className="text-2xl">ðŸ’¬</span>
                   <span className="text-xs font-semibold text-gray-700">
                     WhatsApp
                   </span>
@@ -1142,7 +1142,7 @@ const PropertiesListPage = () => {
                   rel="noopener noreferrer"
                   className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-red-50"
                 >
-                  <span className="text-2xl">✉️</span>
+                  <span className="text-2xl">âœ‰ï¸</span>
                   <span className="text-xs font-semibold text-gray-700">
                     Gmail
                   </span>
@@ -1166,7 +1166,7 @@ const PropertiesListPage = () => {
                   rel="noopener noreferrer"
                   className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 hover:bg-sky-50"
                 >
-                  <span className="text-2xl">➤</span>
+                  <span className="text-2xl">âž¤</span>
                   <span className="text-xs font-semibold text-gray-700">
                     Telegram
                   </span>
@@ -1206,4 +1206,5 @@ const PropertiesListPage = () => {
 }
 
 export default PropertiesListPage
+
 

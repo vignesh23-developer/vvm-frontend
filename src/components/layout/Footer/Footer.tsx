@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
@@ -121,7 +121,7 @@ export default function Footer() {
             </p>
 
             {/* Social Media Icons */}
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="grid grid-cols-4 gap-2 w-fit">
               {socialLinks.map(({ label, icon: Icon, href, titleName }) => (
                 <Link
                   key={label}

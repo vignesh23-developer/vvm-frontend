@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useMemo, useState, useRef, useCallback, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -46,7 +46,6 @@ import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { formatPrice } from '@/utils/converter/formatPrice'
 import { PopularPropertyDto } from '@/components/buyer/LandingPage/PopularProperties/dto/popularPropertiesDto'
-import MapView from '@/components/ui/map/MapView'
 import { useSimilarProperties } from '@/app/(buyer)/(site)/propertyDetails/(hooks)/useSimilarProperties'
 import { usePopularProperties } from '@/components/buyer/LandingPage/PopularProperties/hooks/usePopularProperties'
 import { getUserRoles, hasRole, Roles } from '@/utils/roles/roles'
@@ -414,9 +413,9 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
   }, [decodedName, t])
 
   const establishedYear = useMemo(() => {
-    if (!agencyData?.createdAt) return 'â€”'
+    if (!agencyData?.createdAt) return 'Ã¢â‚¬â€'
     const year = new Date(agencyData.createdAt).getFullYear()
-    return Number.isNaN(year) ? 'â€”' : String(year)
+    return Number.isNaN(year) ? 'Ã¢â‚¬â€' : String(year)
   }, [agencyData?.createdAt])
 
   const highlightStats = useMemo(
@@ -429,17 +428,17 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
       return [
         {
           label: 'Total Listings',
-          value: isLoading ? 'â€”' : visibleListings,
+          value: isLoading ? 'Ã¢â‚¬â€' : visibleListings,
           Icon: Building2,
         },
         {
           label: 'Active Properties',
-          value: isLoading ? 'â€”' : visibleActive,
+          value: isLoading ? 'Ã¢â‚¬â€' : visibleActive,
           Icon: Sparkles,
         },
         {
           label: 'Company Name',
-          value: agencyData?.companyName || 'â€”',
+          value: agencyData?.companyName || 'Ã¢â‚¬â€',
           Icon: Handshake,
         },
       ]
@@ -453,14 +452,14 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
   // const onlyAdminOrAgentCanViewContactDetails = isAgent || isAdmin
 
   const fullAddress = useMemo(() => {
-    // Agent & Admin â†’ full address
+    // Agent & Admin Ã¢â€ â€™ full address
     if (onlyAdminOrAgentCanViewContactDetails) {
       const parts = [agencyData?.address_line].filter(Boolean)
 
       return parts.join(', ')
     }
 
-    // Others â†’ only district & city
+    // Others Ã¢â€ â€™ only district & city
     return [agencyData?.district, agencyData?.city].filter(Boolean).join(', ')
   }, [
     isAgent,
@@ -475,7 +474,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
 
   const serviceRegions = useMemo(() => {
     const regions = [agencyData?.district, agencyData?.state, agencyData?.country].filter(Boolean)
-    return regions.length ? regions.join(', ') : 'â€”'
+    return regions.length ? regions.join(', ') : 'Ã¢â‚¬â€'
   }, [agencyData?.district, agencyData?.state, agencyData?.country])
 
   const contactPhone = agencyData?.contact_phone || agencyData?.user?.phoneNumber || ''
@@ -971,30 +970,6 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
                   <p className="text-stone-500">No properties found in this category.</p>
                 </div>
               )}
-            </section>
-
-            {/* Location Section - FULL WIDTH AT BOTTOM */}
-            <section className="rounded-3xl border border-stone-100 bg-white p-6 sm:p-8 shadow-sm w-full mt-10">
-              <h3 className="text-xl font-bold text-stone-900 mb-6">Location</h3>
-              <div className="h-[450px] w-full rounded-2xl overflow-hidden border border-stone-100 grayscale hover:grayscale-0 transition-all duration-500 shadow-inner">
-                <MapView
-                  center={{
-                    lat: Number(agencyData?.latitude || 0),
-                    lng: Number(agencyData?.longitude || 0),
-                  }}
-                  markers={[
-                    {
-                      lat: Number(agencyData?.latitude || 0),
-                      lng: Number(agencyData?.longitude || 0),
-                    },
-                  ]}
-                  zoom={12}
-                />
-              </div>
-              <p className="mt-4 text-sm text-stone-600 flex items-center gap-2">
-                <MapPin size={18} className="text-amber-500" />
-                <span className="font-semibold">{fullAddress}</span>
-              </p>
             </section>
 
             {/* Main Content Grid */}

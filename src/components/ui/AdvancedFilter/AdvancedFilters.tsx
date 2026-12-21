@@ -59,7 +59,7 @@ interface AdvancedFiltersProps {
 type PriceRange = { label: string; min: number; max: number | null }
 type FilterOption = { value: string; label: string }
 
-// Frontend defaults â€“ only overridden where the backend provides values.
+// Frontend defaults ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ only overridden where the backend provides values.
 const defaultListingTypes: string[] = ['SALE', 'RENT']
 const defaultStatuses: string[] = ['AVAILABLE', 'SOLD', 'RENTED']
 const defaultProjectStatuses: string[] = ['CURRENT', 'UPCOMING', 'COMPLETED']
@@ -146,7 +146,7 @@ export default function AdvancedFilters({
         (dtoPayload && (dtoPayload as any).message) ||
         undefined
 
-      console.log('âœ… Filter Options API Response (normalized):', {
+      console.log('Filter Options API Response (normalized):', {
         raw: dtoPayload,
         container,
         filterKeys: Object.keys(filters),
@@ -155,7 +155,7 @@ export default function AdvancedFilters({
 
       return { data: { filters, message } }
     } catch (error) {
-      console.error('âŒ Filter Options API Error:', error)
+      console.error('Filter Options API Error:', error)
       return { data: { filters: {} } }
     }
   }
@@ -163,16 +163,16 @@ export default function AdvancedFilters({
   // Load filter metadata from backend (property page).
   const { data: filtersMeta, error: filtersError } = useSWR(
     pageType !== 'ads-list' ? appEndpoints.publicSearchPropertyFilters : null,
-    (url: string) => fetchFilterMetadata(url, 'ðŸ” Filter Options API Call:'),
+    (url: string) => fetchFilterMetadata(url, 'Filter Options API Call:'),
   )
 
   // Load filter metadata from backend (ads page).
   const { data: filtersAdsMeta, error: filtersAdsError } = useSWR(
     pageType === 'ads-list' ? appEndpoints.publicSearchAdsFilters : null,
-    (url: string) => fetchFilterMetadata(url, 'ðŸ” Filter AAds Options API Call:'),
+    (url: string) => fetchFilterMetadata(url, 'Filter AAds Options API Call:'),
   )
 
-  console.log('ðŸ”§ AdvancedFilters Component - Filter Meta Data:', { filtersMeta, filtersError, filtersAdsMeta, filtersAdsError })
+  console.log('AdvancedFilters Component - Filter Meta Data:', { filtersMeta, filtersError, filtersAdsMeta, filtersAdsError })
 
   // Extract filter options from backend response
   // After normalization above we always expect: { data: { filters: {...}, message?: string } }
@@ -190,10 +190,10 @@ export default function AdvancedFilters({
 
   // Log filter availability for debugging (more neutral messaging)
   if (Object.keys(activeBackendFilters).length === 0) {
-    console.info('â„¹ï¸ No filter buckets received from backend â€“ falling back to default filter options.', {
+    console.info('No filter buckets received from backend falling back to default filter options.', {
       backendMessage: activeBackendMessage,
     })
-    console.log('ðŸ“Š Filter Meta Structure:', {
+    console.log('Filter Meta Structure:', {
       hasData: !!filtersMetaData?.data,
       hasNestedData: !!filtersMetaData?.data?.data,
       hasFilters: !!filtersMetaData?.data?.filters || !!filtersMetaData?.data?.data?.filters,
@@ -202,7 +202,7 @@ export default function AdvancedFilters({
       filtersKeys: Object.keys(activeBackendFilters),
     })
   } else {
-    console.log('âœ… Backend filters loaded:', {
+    console.log('Backend filters loaded:', {
       filterKeys: Object.keys(activeBackendFilters),
       totalFilters: Object.keys(activeBackendFilters).length,
       sampleFilter: Object.keys(activeBackendFilters)[0]
@@ -230,7 +230,7 @@ export default function AdvancedFilters({
     return buckets.map(b => ({ value: String(b.value ?? ''), label: String(b.label ?? b.value ?? '') })).filter(o => o.value && o.label)
   }
 
-  // Values driven purely by backend â€“ no local fallbacks.
+  // Values driven purely by backend ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ no local fallbacks.
   const listingTypes = transformFilterBuckets((activeBackendFilters as any).listing_types)
 
   const statuses = transformFilterBuckets((activeBackendFilters as any).statuses)
@@ -240,10 +240,10 @@ export default function AdvancedFilters({
   // If backend doesn't send stats, the list stays empty.
   const backendPriceStats = (activeBackendFilters as any).price
   const priceRanges: PriceRange[] = [
-    { label: 'Under â‚¹1L', min: 0, max: 100000 },
-    { label: 'â‚¹5L - â‚¹20L', min: 500000, max: 2000000 },
-    { label: 'â‚¹20L - â‚¹80L', min: 2000000, max: 8000000 },
-    { label: 'Above â‚¹80L', min: 8000000, max: null },
+    { label: 'Under ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹1L', min: 0, max: 100000 },
+    { label: 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹5L - ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹20L', min: 500000, max: 2000000 },
+    { label: 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹20L - ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹80L', min: 2000000, max: 8000000 },
+    { label: 'Above ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹80L', min: 8000000, max: null },
   ]
 
 
@@ -299,7 +299,7 @@ export default function AdvancedFilters({
     (filters.featured.length > 0 ? 1 : 0) +
     (filters.offer?.length > 0 ? 1 : 0) +
     (filters.priceRangePreset.length > 0 ? 1 : 0) +
-    (filters.priceRange[0] > 0 || filters.priceRange[1] < 100000000 ? 1 : 0) +
+    (filters.priceRange[0] > 0 || filters.priceRange[1] < 50000000 ? 1 : 0) +
     (filters.furnishing.length > 0 ? 1 : 0) +
     (filters.facing.length > 0 ? 1 : 0) +
     (filters.parking.length > 0 ? 1 : 0) +
@@ -545,14 +545,19 @@ function FilterContent({
   const SQFT_PER_ACRE = 43560
 
   // Fetch Sub-Districts based on selected District
-  const selectedDistrict = filters.district?.[0] ?? ''
+  const selectedDistrict =
+    filters.district?.[0] || filters.location?.[0] || ''
+
 
   const { data: subDistrictResponse, isLoading: isLoadingSubDistricts } = useSWR(
     pageType === 'property' && selectedDistrict
       ? ['property-sub-districts', selectedDistrict] as const
       : null,
     ([, district]) =>
-      getMethod<any>(appEndpoints.getSubDistrictsByDistrict, { district }),
+      getMethod<any>(appEndpoints.getSubDistrictsByDistrict, { district })
+        .then(response => {
+          return response
+        }),
   )
 
   const subDistricts = (() => {
@@ -665,46 +670,38 @@ function FilterContent({
             </FilterSection>
           )}
 
-                    {/* Sub-District Filter */}
+          {/* Areas Filter */}
           {pageType === 'property' && (
             <FilterSection
-              title="Sub-District"
+              title="Areas"
               isExpanded={expandedSections.subDistrict ?? true}
               onToggle={() => toggleSection('subDistrict')}
             >
-              <div className="space-y-2">
-                <select
-                  value={filters.sub_district?.[0] ?? ''}
-                  disabled={!selectedDistrict || isLoadingSubDistricts}
-                  onChange={e => {
-                    const value = e.target.value
-
-                    onFiltersChange({
-                      ...filters,
-                      sub_district: value ? [value] : [],
-                    })
-                  }}
-                  className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
-                >
-                  <option value="">
-                    {!selectedDistrict
-                      ? 'Select District First'
-                      : isLoadingSubDistricts
-                        ? 'Loading Sub-Districts...'
-                        : 'All Sub-Districts'}
-                  </option>
-
-                  {subDistricts.map((subDistrict: string) => (
-                    <option key={subDistrict} value={subDistrict}>
-                      {subDistrict}
-                    </option>
-                  ))}
-                </select>
-
-                {selectedDistrict && !isLoadingSubDistricts && subDistricts.length === 0 && (
-                  <p className="text-xs text-gray-500">
-                    No Sub-Districts available for this District.
-                  </p>
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {!selectedDistrict ? (
+                  <p className="text-xs text-gray-500">Select District First</p>
+                ) : isLoadingSubDistricts ? (
+                  <p className="text-xs text-gray-500">Loading Areas...</p>
+                ) : subDistricts.length > 0 ? (
+                  subDistricts.map((subDistrict: string) => (
+                    <label
+                      key={subDistrict}
+                      className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={
+                          Array.isArray(filters.sub_district) &&
+                          filters.sub_district.includes(subDistrict)
+                        }
+                        onChange={() => toggleArrayFilter('sub_district', subDistrict)}
+                        className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+                      />
+                      <span className="text-sm text-gray-700">{subDistrict}</span>
+                    </label>
+                  ))
+                ) : (
+                  <p className="text-xs text-gray-500">No Areas available for this District.</p>
                 )}
               </div>
             </FilterSection>
@@ -745,7 +742,7 @@ function FilterContent({
                 >
                   Cent
                 </button>
-<button
+                <button
                   type="button"
                   onClick={() => setSizeUnit('acre')}
                   className={cn(
@@ -859,14 +856,14 @@ function FilterContent({
                 <div
                   className="relative h-2 rounded-full bg-gray-200"
                   style={{
-                    background: `linear-gradient(to right, #e5e7eb 0%, #e5e7eb ${(filters.priceRange[0] / 100000000) * 100}%, #eab308 ${(filters.priceRange[0] / 100000000) * 100}%, #eab308 ${(filters.priceRange[1] / 100000000) * 100}%, #e5e7eb ${(filters.priceRange[1] / 100000000) * 100}%, #e5e7eb 100%)`,
+                    background: `linear-gradient(to right, #e5e7eb 0%, #e5e7eb ${((filters.priceRange[0] - 1000) / 49999000) * 100}%, #eab308 ${((filters.priceRange[0] - 1000) / 49999000) * 100}%, #eab308 ${((filters.priceRange[1] - 1000) / 49999000) * 100}%, #e5e7eb ${((filters.priceRange[1] - 1000) / 49999000) * 100}%, #e5e7eb 100%)`,
                   }}
                 >
                   <input
                     type="range"
-                    min={0}
-                    max={100000000}
-                    step={100000}
+                    min={1000}
+                    max={50000000}
+                    step={1000}
                     value={filters.priceRange[0]}
                     onChange={e => {
                       const nextMin = Number(e.target.value)
@@ -898,9 +895,9 @@ function FilterContent({
 
                   <input
                     type="range"
-                    min={0}
-                    max={100000000}
-                    step={100000}
+                    min={1000}
+                    max={50000000}
+                    step={1000}
                     value={filters.priceRange[1]}
                     onChange={e => {
                       const nextMax = Number(e.target.value)
@@ -931,20 +928,20 @@ function FilterContent({
                   />
                 </div>
 
-                               <div className="grid grid-cols-2 gap-3 mt-5">
+                <div className="grid grid-cols-2 gap-3 mt-5">
                   <div>
                     <label className="text-xs text-gray-500 mb-1 block">
                       Min
                     </label>
                     <input
                       type="number"
-                      min={0}
-                      max={filters.priceRange[1]}
+                      min={1000}
                       value={filters.priceRange[0] || ''}
                       onChange={e => {
-                        const value = Math.max(0, Number(e.target.value) || 0)
+                        const rawValue = e.target.value
+                        const value = rawValue === '' ? 0 : Math.min(50000000, Number(rawValue))
                         updateFilter('priceRange', [
-                          Math.min(value, filters.priceRange[1]),
+                          value,
                           filters.priceRange[1],
                         ])
                       }}
@@ -959,20 +956,19 @@ function FilterContent({
                     </label>
                     <input
                       type="number"
-                      min={filters.priceRange[0]}
                       value={
-                        filters.priceRange[1] >= 100000000
+                        filters.priceRange[1] >= 50000000
                           ? ''
                           : filters.priceRange[1]
                       }
                       onChange={e => {
                         const value = e.target.value === ''
-                          ? 100000000
+                          ? 50000000
                           : Number(e.target.value)
 
                         updateFilter('priceRange', [
                           filters.priceRange[0],
-                          Math.max(value, filters.priceRange[0]),
+                          value,
                         ])
                       }}
                       placeholder="No limit"
@@ -1051,6 +1047,8 @@ function FilterSection({
     </div>
   )
 }
+
+
 
 
 
