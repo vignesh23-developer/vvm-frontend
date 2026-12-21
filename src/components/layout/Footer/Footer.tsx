@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
@@ -41,7 +41,7 @@ const exploreLinks = [
 const socialLinks = [
   { label: 'instagram', titleName: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/vaazhga._.valamudan?igsh=MXA1OGp5cnY5ZHR6YQ==' },
   { label: 'facebook', titleName: 'Facebook', icon: Facebook, href: 'https://www.facebook.com/share/1Cp5XJwHHC/' },
-  { label: 'twitter_(𝕏)', titleName: 'Twitter', icon: Twitter, href: 'https://x.com/VaazhgaValam?t=Iu-WpKa3cvAT-h3BHUBdYg&s=09' },
+  { label: 'twitter', titleName: 'Twitter', icon: Twitter, href: 'https://x.com/VaazhgaValam?t=Iu-WpKa3cvAT-h3BHUBdYg&s=09' },
   { label: 'linked_in', titleName: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/vaazhga-valamudan-tn' },
   { label: 'youtube', titleName: 'YouTube', icon: Youtube, href: 'https://www.youtube.com/@VaazhgaValamudan-TN' },
   { label: 'telegram', titleName: 'Telegram', icon: Send, href: 'https://t.me/boost/vaazhgavalamudanvvdrs' },
@@ -168,7 +168,7 @@ export default function Footer() {
                   <br />
                   No D-54/1, SP Arcade, Thillai Nagar,
                   <br />
-                  Tiruchirappalli – 620018.
+                  Tiruchirappalli â€“ 620018.
                 </p>
               </div>
 
@@ -265,7 +265,7 @@ export default function Footer() {
 
         {/* Footer Bottom: Copyright */}
         <div className="pt-6 border-t border-white/5 flex flex-col md:flex-row md:flex-wrap justify-center items-center gap-2 md:gap-3 text-sm text-gray-500 text-center">
-          <p className="leading-relaxed text-gray-300">© {new Date().getFullYear()} Vaazhga Valamudan. All Rights Reserved.</p>
+          <p className="leading-relaxed text-gray-300">Â© {new Date().getFullYear()} Vaazhga Valamudan. All Rights Reserved.</p>
         </div>
       </div>
       <style jsx>{`
@@ -294,3 +294,5 @@ export default function Footer() {
     </footer>
   )
 }
+
+
