@@ -1,4 +1,4 @@
-
+﻿
 'use client'
 
 import Image from 'next/image'
@@ -135,7 +135,7 @@ const About = () => {
               alt="Vaazhga Valamudan"
               width={250}
               height={250}
-              className="h-25 w-25 object-contain"
+              className="h-20 w-20 rounded-full object-cover"
             />
           </motion.div>
         </motion.div>
@@ -157,8 +157,9 @@ const About = () => {
           </motion.div>
         </motion.div>
 
+
         {/* Gallery Section */}
-        <motion.div
+       {/* <motion.div
           variants={itemVariants}
           className="lg:col-span-2 mt-4 w-full"
         >
@@ -204,10 +205,12 @@ const About = () => {
               </motion.div>
             ))}
           </div>
-        </motion.div>
+        </motion.div> */}
       </motion.div>
     </section>
   )
 }
 
 export default About
+
+

@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import useSWR from 'swr'
@@ -59,7 +59,7 @@ interface AdvancedFiltersProps {
 type PriceRange = { label: string; min: number; max: number | null }
 type FilterOption = { value: string; label: string }
 
-// Frontend defaults – only overridden where the backend provides values.
+// Frontend defaults â€“ only overridden where the backend provides values.
 const defaultListingTypes: string[] = ['SALE', 'RENT']
 const defaultStatuses: string[] = ['AVAILABLE', 'SOLD', 'RENTED']
 const defaultProjectStatuses: string[] = ['CURRENT', 'UPCOMING', 'COMPLETED']
@@ -146,7 +146,7 @@ export default function AdvancedFilters({
         (dtoPayload && (dtoPayload as any).message) ||
         undefined
 
-      console.log('✅ Filter Options API Response (normalized):', {
+      console.log('âœ… Filter Options API Response (normalized):', {
         raw: dtoPayload,
         container,
         filterKeys: Object.keys(filters),
@@ -155,7 +155,7 @@ export default function AdvancedFilters({
 
       return { data: { filters, message } }
     } catch (error) {
-      console.error('❌ Filter Options API Error:', error)
+      console.error('âŒ Filter Options API Error:', error)
       return { data: { filters: {} } }
     }
   }
@@ -163,16 +163,16 @@ export default function AdvancedFilters({
   // Load filter metadata from backend (property page).
   const { data: filtersMeta, error: filtersError } = useSWR(
     pageType !== 'ads-list' ? appEndpoints.publicSearchPropertyFilters : null,
-    (url: string) => fetchFilterMetadata(url, '🔍 Filter Options API Call:'),
+    (url: string) => fetchFilterMetadata(url, 'ðŸ” Filter Options API Call:'),
   )
 
   // Load filter metadata from backend (ads page).
   const { data: filtersAdsMeta, error: filtersAdsError } = useSWR(
     pageType === 'ads-list' ? appEndpoints.publicSearchAdsFilters : null,
-    (url: string) => fetchFilterMetadata(url, '🔍 Filter AAds Options API Call:'),
+    (url: string) => fetchFilterMetadata(url, 'ðŸ” Filter AAds Options API Call:'),
   )
 
-  console.log('🔧 AdvancedFilters Component - Filter Meta Data:', { filtersMeta, filtersError, filtersAdsMeta, filtersAdsError })
+  console.log('ðŸ”§ AdvancedFilters Component - Filter Meta Data:', { filtersMeta, filtersError, filtersAdsMeta, filtersAdsError })
 
   // Extract filter options from backend response
   // After normalization above we always expect: { data: { filters: {...}, message?: string } }
@@ -190,10 +190,10 @@ export default function AdvancedFilters({
 
   // Log filter availability for debugging (more neutral messaging)
   if (Object.keys(activeBackendFilters).length === 0) {
-    console.info('ℹ️ No filter buckets received from backend – falling back to default filter options.', {
+    console.info('â„¹ï¸ No filter buckets received from backend â€“ falling back to default filter options.', {
       backendMessage: activeBackendMessage,
     })
-    console.log('📊 Filter Meta Structure:', {
+    console.log('ðŸ“Š Filter Meta Structure:', {
       hasData: !!filtersMetaData?.data,
       hasNestedData: !!filtersMetaData?.data?.data,
       hasFilters: !!filtersMetaData?.data?.filters || !!filtersMetaData?.data?.data?.filters,
@@ -202,7 +202,7 @@ export default function AdvancedFilters({
       filtersKeys: Object.keys(activeBackendFilters),
     })
   } else {
-    console.log('✅ Backend filters loaded:', {
+    console.log('âœ… Backend filters loaded:', {
       filterKeys: Object.keys(activeBackendFilters),
       totalFilters: Object.keys(activeBackendFilters).length,
       sampleFilter: Object.keys(activeBackendFilters)[0]
@@ -230,7 +230,7 @@ export default function AdvancedFilters({
     return buckets.map(b => ({ value: String(b.value ?? ''), label: String(b.label ?? b.value ?? '') })).filter(o => o.value && o.label)
   }
 
-  // Values driven purely by backend – no local fallbacks.
+  // Values driven purely by backend â€“ no local fallbacks.
   const listingTypes = transformFilterBuckets((activeBackendFilters as any).listing_types)
 
   const statuses = transformFilterBuckets((activeBackendFilters as any).statuses)
@@ -240,10 +240,10 @@ export default function AdvancedFilters({
   // If backend doesn't send stats, the list stays empty.
   const backendPriceStats = (activeBackendFilters as any).price
   const priceRanges: PriceRange[] = [
-    { label: 'Under ₹1L', min: 0, max: 100000 },
-    { label: '₹5L - ₹20L', min: 500000, max: 2000000 },
-    { label: '₹20L - ₹80L', min: 2000000, max: 8000000 },
-    { label: 'Above ₹80L', min: 8000000, max: null },
+    { label: 'Under â‚¹1L', min: 0, max: 100000 },
+    { label: 'â‚¹5L - â‚¹20L', min: 500000, max: 2000000 },
+    { label: 'â‚¹20L - â‚¹80L', min: 2000000, max: 8000000 },
+    { label: 'Above â‚¹80L', min: 8000000, max: null },
   ]
 
 
@@ -540,8 +540,9 @@ function FilterContent({
   pageType?: 'property' | 'agency' | 'ads-list'
 
 }) {
-  const [sizeUnit, setSizeUnit] = useState<'sqft' | 'cent'>('sqft')
+  const [sizeUnit, setSizeUnit] = useState<'sqft' | 'cent' | 'acre'>('sqft')
   const SQFT_PER_CENT = 435.6
+  const SQFT_PER_ACRE = 43560
 
   // Fetch Sub-Districts based on selected District
   const selectedDistrict = filters.district?.[0] ?? ''
@@ -744,6 +745,18 @@ function FilterContent({
                 >
                   Cent
                 </button>
+<button
+                  type="button"
+                  onClick={() => setSizeUnit('acre')}
+                  className={cn(
+                    'flex-1 py-2 rounded-lg text-sm font-semibold border transition-all',
+                    sizeUnit === 'acre'
+                      ? 'bg-yellow-500 text-[#2a1407] border-yellow-600'
+                      : 'bg-white text-gray-600 border-gray-300'
+                  )}
+                >
+                  Acre
+                </button>
               </div>
 
               {/* Min / Max */}
@@ -756,7 +769,7 @@ function FilterContent({
                   <input
                     type="number"
                     min="0"
-                    step={sizeUnit === 'cent' ? '0.01' : '1'}
+                    step={sizeUnit === 'sqft' ? '1' : '0.01'}
                     value={(() => {
                       const min = filters.sizeRange?.[0] || 0
 
@@ -764,7 +777,9 @@ function FilterContent({
 
                       return sizeUnit === 'cent'
                         ? Number((min / SQFT_PER_CENT).toFixed(2))
-                        : min
+                        : sizeUnit === 'acre'
+                          ? Number((min / SQFT_PER_ACRE).toFixed(2))
+                          : min
                     })()}
                     onChange={e => {
                       const inputValue = Number(e.target.value) || 0
@@ -772,7 +787,9 @@ function FilterContent({
                       const nextMin =
                         sizeUnit === 'cent'
                           ? Math.round(inputValue * SQFT_PER_CENT)
-                          : inputValue
+                          : sizeUnit === 'acre'
+                            ? Math.round(inputValue * SQFT_PER_ACRE)
+                            : inputValue
 
                       const currentMax = filters.sizeRange?.[1] || 0
 
@@ -794,7 +811,7 @@ function FilterContent({
                   <input
                     type="number"
                     min="0"
-                    step={sizeUnit === 'cent' ? '0.01' : '1'}
+                    step={sizeUnit === 'sqft' ? '1' : '0.01'}
                     value={(() => {
                       const max = filters.sizeRange?.[1] || 0
 
@@ -802,7 +819,9 @@ function FilterContent({
 
                       return sizeUnit === 'cent'
                         ? Number((max / SQFT_PER_CENT).toFixed(2))
-                        : max
+                        : sizeUnit === 'acre'
+                          ? Number((max / SQFT_PER_ACRE).toFixed(2))
+                          : max
                     })()}
                     onChange={e => {
                       const inputValue = Number(e.target.value) || 0
@@ -810,7 +829,9 @@ function FilterContent({
                       const nextMax =
                         sizeUnit === 'cent'
                           ? Math.round(inputValue * SQFT_PER_CENT)
-                          : inputValue
+                          : sizeUnit === 'acre'
+                            ? Math.round(inputValue * SQFT_PER_ACRE)
+                            : inputValue
 
                       const currentMin = filters.sizeRange?.[0] || 0
 
@@ -825,13 +846,8 @@ function FilterContent({
                 </div>
               </div>
 
-              <p className="text-xs text-gray-500">
-                1 Cent = 435.6 Sqft
-              </p>
-
             </div>
           </FilterSection>
-
           {/* 4. Price Range */}
           {priceRanges.length > 1 && (
             <FilterSection
@@ -839,153 +855,154 @@ function FilterContent({
               isExpanded={expandedSections.price}
               onToggle={() => toggleSection('price')}
             >
-              <div className="space-y-3">
-                {priceRanges.map((range, idx) => (
-                  <label
-                    key={idx}
-                    className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
-                  >
+              <div className="px-2 pt-4 pb-3">
+                <div
+                  className="relative h-2 rounded-full bg-gray-200"
+                  style={{
+                    background: `linear-gradient(to right, #e5e7eb 0%, #e5e7eb ${(filters.priceRange[0] / 100000000) * 100}%, #eab308 ${(filters.priceRange[0] / 100000000) * 100}%, #eab308 ${(filters.priceRange[1] / 100000000) * 100}%, #e5e7eb ${(filters.priceRange[1] / 100000000) * 100}%, #e5e7eb 100%)`,
+                  }}
+                >
+                  <input
+                    type="range"
+                    min={0}
+                    max={100000000}
+                    step={100000}
+                    value={filters.priceRange[0]}
+                    onChange={e => {
+                      const nextMin = Number(e.target.value)
+                      updateFilter('priceRange', [
+                        Math.min(nextMin, filters.priceRange[1]),
+                        filters.priceRange[1],
+                      ])
+                    }}
+                    className="absolute inset-0 w-full h-2 appearance-none bg-transparent pointer-events-none cursor-pointer
+                    [&::-webkit-slider-runnable-track]:bg-transparent
+                    [&::-moz-range-track]:bg-transparent
+                    [&::-webkit-slider-thumb]:appearance-none
+                    [&::-webkit-slider-thumb]:pointer-events-auto
+                    [&::-webkit-slider-thumb]:h-4
+                    [&::-webkit-slider-thumb]:w-4
+                    [&::-webkit-slider-thumb]:rounded-full
+                    [&::-webkit-slider-thumb]:bg-yellow-500
+                    [&::-webkit-slider-thumb]:border-2
+                    [&::-webkit-slider-thumb]:border-white
+                    [&::-webkit-slider-thumb]:shadow
+                    [&::-moz-range-thumb]:pointer-events-auto
+                    [&::-moz-range-thumb]:h-3
+                    [&::-moz-range-thumb]:w-3
+                    [&::-moz-range-thumb]:rounded-full
+                    [&::-moz-range-thumb]:bg-yellow-500
+                    [&::-moz-range-thumb]:border-2
+                    [&::-moz-range-thumb]:border-white"
+                  />
+
+                  <input
+                    type="range"
+                    min={0}
+                    max={100000000}
+                    step={100000}
+                    value={filters.priceRange[1]}
+                    onChange={e => {
+                      const nextMax = Number(e.target.value)
+                      updateFilter('priceRange', [
+                        filters.priceRange[0],
+                        Math.max(nextMax, filters.priceRange[0]),
+                      ])
+                    }}
+                    className="absolute inset-0 w-full h-2 appearance-none bg-transparent pointer-events-none cursor-pointer
+                    [&::-webkit-slider-runnable-track]:bg-transparent
+                    [&::-moz-range-track]:bg-transparent
+                    [&::-webkit-slider-thumb]:appearance-none
+                    [&::-webkit-slider-thumb]:pointer-events-auto
+                    [&::-webkit-slider-thumb]:h-4
+                    [&::-webkit-slider-thumb]:w-4
+                    [&::-webkit-slider-thumb]:rounded-full
+                    [&::-webkit-slider-thumb]:bg-yellow-500
+                    [&::-webkit-slider-thumb]:border-2
+                    [&::-webkit-slider-thumb]:border-white
+                    [&::-webkit-slider-thumb]:shadow
+                    [&::-moz-range-thumb]:pointer-events-auto
+                    [&::-moz-range-thumb]:h-3
+                    [&::-moz-range-thumb]:w-3
+                    [&::-moz-range-thumb]:rounded-full
+                    [&::-moz-range-thumb]:bg-yellow-500
+                    [&::-moz-range-thumb]:border-2
+                    [&::-moz-range-thumb]:border-white"
+                  />
+                </div>
+
+                               <div className="grid grid-cols-2 gap-3 mt-5">
+                  <div>
+                    <label className="text-xs text-gray-500 mb-1 block">
+                      Min
+                    </label>
                     <input
-                      type="checkbox"
-                      checked={
-                        filters.priceRange[0] === range.min &&
-                        filters.priceRange[1] === (range.max ?? 100000000)
-                      }
-                      onChange={() => {
-                        const updatePriceRange = (
-                          priceRange: [number, number],
-                          priceRangePreset: string[]
-                        ) => {
-                          onFilterChange({
-                            ...filters,
-                            priceRange,
-                            priceRangePreset,
-                          })
-                        }
-                        const isSelected =
-                          filters.priceRange[0] === range.min &&
-                          filters.priceRange[1] === (range.max ?? 100000000)
-
-                        if (isSelected) {
-                          updatePriceRange([0, 100000000], [])
-                        } else {
-                          updatePriceRange(
-                            [range.min, range.max ?? 100000000],
-                            [range.label]
-                          )
-                        }
+                      type="number"
+                      min={0}
+                      max={filters.priceRange[1]}
+                      value={filters.priceRange[0] || ''}
+                      onChange={e => {
+                        const value = Math.max(0, Number(e.target.value) || 0)
+                        updateFilter('priceRange', [
+                          Math.min(value, filters.priceRange[1]),
+                          filters.priceRange[1],
+                        ])
                       }}
-                      className="w-4 h-4 accent-yellow-600 cursor-pointer border-gray-300 rounded focus:ring-yellow-500"
+                      placeholder="0"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                     />
-                    <span className="text-sm text-gray-700">
-                      {range.label}
-                    </span>
-                  </label>
-                ))}
+                  </div>
 
-                <div className="pt-2 border-t border-gray-200">
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="flex-1">
-                      <label className="text-xs text-gray-500 mb-1 block">
-                        Min
-                      </label>
-                      <input
-                        type="number"
-                        value={(() => {
-                          const min = Array.isArray(filters.priceRange)
-                            ? filters.priceRange[0]
-                            : 0
+                  <div>
+                    <label className="text-xs text-gray-500 mb-1 block">
+                      Max
+                    </label>
+                    <input
+                      type="number"
+                      min={filters.priceRange[0]}
+                      value={
+                        filters.priceRange[1] >= 100000000
+                          ? ''
+                          : filters.priceRange[1]
+                      }
+                      onChange={e => {
+                        const value = e.target.value === ''
+                          ? 100000000
+                          : Number(e.target.value)
 
-                          return typeof min === 'number' &&
-                            Number.isFinite(min)
-                            ? (min === 0 ? '' : min)
-                            : ''
-                        })()}
-                        onChange={e => {
-                          const nextMin =
-                            e.target.value === ''
-                              ? 0
-                              : Number(e.target.value) || 0
-
-                          const currentMax = Array.isArray(filters.priceRange)
-                            ? filters.priceRange[1]
-                            : 100000000
-
-                          updateFilter('priceRange', [
-                            nextMin,
-                            typeof currentMax === 'number' &&
-                              Number.isFinite(currentMax)
-                              ? currentMax
-                              : 100000000,
-                          ])
-                        }}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                        placeholder="0"
-                      />
-                    </div>
-
-                    <div className="flex-1">
-                      <label className="text-xs text-gray-500 mb-1 block">
-                        Max
-                      </label>
-                      <input
-                        type="number"
-                        value={(() => {
-                          const max =
-                            typeof filters.priceRange[1] === 'number' &&
-                              Number.isFinite(filters.priceRange[1])
-                              ? filters.priceRange[1]
-                              : 100000000
-
-                          return max === 100000000 ? '' : max
-                        })()}
-                        onChange={e =>
-                          updateFilter('priceRange', [
-                            filters.priceRange[0],
-                            Number(e.target.value) || 100000000,
-                          ])
-                        }
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                        placeholder="No limit"
-                      />
-                    </div>
+                        updateFilter('priceRange', [
+                          filters.priceRange[0],
+                          Math.max(value, filters.priceRange[0]),
+                        ])
+                      }}
+                      placeholder="No limit"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    />
                   </div>
                 </div>
               </div>
             </FilterSection>
           )}
-
-
-          {/* Verified Filter */}
-          <FilterSection
-            title="Verification Status"
-            isExpanded={expandedSections.verified}
-            onToggle={() => toggleSection('verified')}
-          >
-            <div className="space-y-2">
-              {verifiedOptions.map(option => (
-                <label
-                  key={option}
-                  className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
-                >
+          {/* Offers Filter */}
+          {pageType === 'property' && (
+            <FilterSection
+              title="Offers"
+              isExpanded={expandedSections.offer}
+              onToggle={() => toggleSection('offer')}
+            >
+              <div className="space-y-3">
+                <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
                   <input
                     type="checkbox"
-                    checked={filters.verified.includes(option)}
-                    onChange={() =>
-                      updateFilter(
-                        'verified',
-                        filters.verified.includes(option) ? [] : [option]
-                      )
-                    }
-                    className="w-4 h-4 accent-yellow-600 border-gray-300 rounded focus:ring-yellow-500 cursor-pointer"
+                    checked={filters.offer?.includes('Offer') ?? false}
+                    onChange={() => toggleArrayFilter('offer', 'Offer')}
+                    className="rounded border-gray-300 text-yellow-500 focus:ring-yellow-500"
                   />
-                  <span className="text-sm text-gray-700">
-                    {option}
-                  </span>
+                  <span className="text-sm text-gray-700">Offer</span>
                 </label>
-              ))}
-            </div>
-          </FilterSection>
+              </div>
+            </FilterSection>
+          )}
         </div>
       </>
     )
@@ -1034,3 +1051,8 @@ function FilterSection({
     </div>
   )
 }
+
+
+
+
+

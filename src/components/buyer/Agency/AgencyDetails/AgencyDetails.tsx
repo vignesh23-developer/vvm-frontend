@@ -438,8 +438,8 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
           Icon: Sparkles,
         },
         {
-          label: 'Closed Properties',
-          value: agencyData?.agentStats?.totalPropertiesSold ?? 'â€”',
+          label: 'Company Name',
+          value: agencyData?.companyName || 'â€”',
           Icon: Handshake,
         },
       ]
@@ -656,7 +656,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
                           </div>
                           <div className="flex items-center gap-2 text-sm text-stone-500">
                             <CalendarDays size={16} className="text-amber-600" />
-                            <span>Operating since {establishedYear}</span>
+                            <span>Joined As {establishedYear}</span>
                           </div>
                         </div>
 
@@ -728,7 +728,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
                         onClick={() => setIsContactRevealed(true)}
                         className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-amber-500 text-white font-bold hover:bg-amber-600 transition-all shadow-md shadow-amber-200"
                       >
-                        <Phone size={18} /> Contact Agency
+                        <Phone size={18} /> Contact Agent
                       </button>
                     )}
                   </div>
@@ -1018,4 +1018,11 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
     </main>
   )
 }
+
+
+
+
+
+
+
 

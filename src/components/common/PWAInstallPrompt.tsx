@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useEffect } from 'react'
 import { Download, Smartphone, CheckCircle } from 'lucide-react'
@@ -47,7 +47,7 @@ export default function PWAInstallButton() {
     return (
       <div className="flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white rounded-lg">
         <CheckCircle className="w-5 h-5" />
-        <span className="font-medium">{t('AppPromo.installed') || 'Installed ✓'}</span>
+        <span className="font-medium">{t('AppPromo.installed') || 'Installed âœ“'}</span>
       </div>
     )
   }
@@ -60,7 +60,7 @@ export default function PWAInstallButton() {
         className="flex items-center gap-2 px-5 py-2.5 bg-white/10 border border-white/20 text-white rounded-lg hover:bg-white/20 transition-colors"
       >
         <Smartphone className="w-5 h-5" />
-        <span className="font-medium">{t('AppPromo.download') || 'Download Now'}</span>
+        <span className="font-medium">{t('AppPromo.download') || 'Download Setup'}</span>
       </button>
     )
   }
@@ -73,7 +73,7 @@ export default function PWAInstallButton() {
         className="flex items-center gap-2 px-5 py-2.5 bg-yellow-500 text-[#2a1407] rounded-lg hover:bg-yellow-400 transition-colors"
       >
         <Download className="w-5 h-5" />
-        <span className="font-medium">{t('AppPromo.download') || 'Download Now'}</span>
+        <span className="font-medium">{t('AppPromo.download') || 'Download Setup'}</span>
       </button>
     )
   }
@@ -85,7 +85,8 @@ export default function PWAInstallButton() {
       className="flex items-center gap-2 px-5 py-2.5 bg-yellow-500 text-[#2a1407] rounded-lg hover:bg-yellow-400 transition-colors"
     >
       <Download className="w-5 h-5" />
-      <span className="font-medium">{t('AppPromo.download') || 'Download Now'}</span>
+      <span className="font-medium">{t('AppPromo.download') || 'Download Setup'}</span>
     </button>
   )
 }
+
