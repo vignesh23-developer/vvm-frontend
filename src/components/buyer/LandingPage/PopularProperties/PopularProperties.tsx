@@ -23,7 +23,7 @@ const PopularPropertiesSkeleton = () => {
   return (
     <section className="relative pt-4 pb-6 sm:pt-5 sm:pb-8 lg:pt-6 lg:pb-10 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-yellow-50/90 via-white/95 to-blue-50/90 z-0" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-2 sm:px-3 relative z-10">
         {/* Header Skeleton */}
         <div className="text-center mb-6 sm:mb-8 lg:mb-10 animate-pulse">
           <div className="h-6 w-32 bg-gray-200 rounded-full mx-auto mb-2" />
@@ -32,7 +32,7 @@ const PopularPropertiesSkeleton = () => {
         </div>
 
         {/* Cards Skeleton */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 lg:gap-">
           {[1, 2, 3, 4, 5, 6].map(item => (
             <div key={item} className="bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-lg animate-pulse">
               <div className="w-full h-64 sm:h-72 lg:h-80 bg-gray-200" />
@@ -79,7 +79,7 @@ export default function PopularProperties({
   const router = useRouter()
   const [hovered, setHovered] = useState<number | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 6 // 3 cards per row × 2 rows = 6 cards per page
+  const itemsPerPage = 4 // 3 cards per row × 2 rows = 6 cards per page
 
   // const { items, total } = usePopularProperties({
   //   page: 1,
@@ -278,7 +278,7 @@ export default function PopularProperties({
             variants={containerVariants}
             initial="hidden"
             animate="visible"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6"
+            className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"
           >
             {currentPageItems.map((item: PopularPropertyDto, index: number) => (
               <motion.div

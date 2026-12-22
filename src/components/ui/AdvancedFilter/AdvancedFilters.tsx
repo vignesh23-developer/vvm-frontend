@@ -640,7 +640,7 @@ function FilterContent({
           {/* 2. Location */}
           {locations.length > 1 && (
             <FilterSection
-              title="Location"
+              title="District"
               isExpanded={expandedSections.location}
               onToggle={() => toggleSection('location')}
             >
@@ -673,7 +673,7 @@ function FilterContent({
           {/* Areas Filter */}
           {pageType === 'property' && (
             <FilterSection
-              title="Areas"
+              title="Town/City"
               isExpanded={expandedSections.subDistrict ?? true}
               onToggle={() => toggleSection('subDistrict')}
             >

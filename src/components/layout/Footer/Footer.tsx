@@ -122,7 +122,7 @@ export default function Footer() {
 
             {/* Social Media Icons */}
             <div className="grid grid-cols-4 gap-2 w-fit">
-              {socialLinks.map(({ label, icon: Icon, href, titleName }) => (
+              {socialLinks.slice(4).map(({ label, icon: Icon, href, titleName }) => (
                 <Link
                   key={label}
                   href={href}

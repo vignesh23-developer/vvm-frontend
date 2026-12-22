@@ -80,7 +80,7 @@ export default function SitePage() {
         <AdsSlider featuredAds={featuredAds} featuredAdsTotal={featuredAdsTotal} error={error} isLoading={isLoading} mutate={mutate} />
       </motion.div>
 
-      <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
+      {/* <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
         <PopularProperties
           district={district || undefined}
           packageType={district ? 'PLATINUM' : undefined}
@@ -90,9 +90,9 @@ export default function SitePage() {
           isLoading={isLoading}
           mutate={mutate}
         />
-      </motion.div>
+      </motion.div> */}
 
-            {/* Our Popular Services */}
+      {/* Our Popular Services */}
       <motion.section
         variants={sectionVariants}
         initial="hidden"
@@ -101,53 +101,94 @@ export default function SitePage() {
         className="py-14 sm:py-16 bg-gray-50"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#2a1407]">
-                Our Popular Services
-              </h2>
-              <p className="text-gray-600 mt-2">
-                Find trusted professionals for all your property needs.
-              </p>
-            </div>
 
-            <Link
-              href="/ads-list"
-              className="text-[#8B5E00] font-semibold hover:text-[#2a1407] transition"
+          {/* Popular Properties + Popular Services */}
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(280px,0.85fr)] gap-6 items-start">
+            <motion.div
+              variants={sectionVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="min-w-0"
             >
-              View All Services →
-            </Link>
-          </div>
+              <PopularProperties
+                district={district || undefined}
+                packageType={district ? 'PLATINUM' : undefined}
+                propertiesData={propertiesData}
+                propertiesTotal={propertiesTotal}
+                error={error}
+                isLoading={isLoading}
+                mutate={mutate}
+              />
+            </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {popularServices.map((service) => {
-              const Icon = service.icon
-
-              return (
-                <Link
-                  key={service.name}
-                  href="/ads-list"
-                  className="group bg-white border border-gray-200 rounded-xl p-6 hover:border-yellow-400 hover:shadow-lg transition-all duration-300"
-                >
-                  <div className="w-12 h-12 rounded-lg bg-yellow-50 flex items-center justify-center mb-4 group-hover:bg-yellow-100 transition">
-                    <Icon className="w-6 h-6 text-[#8B5E00]" />
-                  </div>
-
-                  <h3 className="text-lg font-bold text-[#2a1407] mb-2">
-                    {service.name}
-                  </h3>
-
-                  <p className="text-sm text-gray-600">
-                    {service.description}
+            <motion.section
+              variants={sectionVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="min-w-0 py-10 lg:py-16 bg-gray-50"
+            >
+              <div className="px-4 sm:px-6">
+                <div className="mb-6">
+                  <h2 className="text-2xl font-bold text-[#2a1407]">
+                    Our Popular Services
+                  </h2>
+                  <p className="text-sm text-gray-600 mt-2">
+                    Find trusted professionals for all your property needs.
                   </p>
+                  <Link
+                    href="/ads-list"
+                    className="inline-block mt-3 text-[#8B5E00] font-semibold hover:text-[#2a1407] transition"
+                  >
+                    View All Services →
+                  </Link>
+                </div>
 
-                  <span className="inline-block mt-4 text-sm font-semibold text-[#8B5E00] group-hover:translate-x-1 transition-transform">
-                    Explore Services →
-                  </span>
-                </Link>
-              )
-            })}
+
+               <div className="h-[1220px] overflow-hidden">
+                  <motion.div
+                    className="flex flex-col gap-4"
+                    initial={{ y: '0%' }}
+                    animate={{ y: '-50%' }}
+                    transition={{
+                      duration: 25,
+                      ease: 'linear',
+                      repeat: Infinity,
+                      repeatType: 'loop',
+                    }}
+                  >
+                    {[...popularServices, ...popularServices].map((service, index) => {
+                      const Icon = service.icon
+
+                      return (
+                        <Link
+                          key={`${service.name}-${index}`}
+                          href="/ads-list"
+                          className="group shrink-0 bg-white border border-gray-200 rounded-xl p-5 hover:border-yellow-400 hover:shadow-lg transition-all duration-300"
+                        >
+                          <div className="w-10 h-10 rounded-lg bg-yellow-50 flex items-center justify-center mb-3 group-hover:bg-yellow-100 transition">
+                            <Icon className="w-5 h-5 text-[#8B5E00]" />
+                          </div>
+
+                          <h3 className="text-base font-bold text-[#2a1407] mb-1">
+                            {service.name}
+                          </h3>
+
+                          <p className="text-sm text-gray-600">
+                            {service.description}
+                          </p>
+                        </Link>
+                      )
+                    })}
+                  </motion.div>
+                </div>
+
+              </div>
+            </motion.section>
           </div>
+
+
         </div>
       </motion.section>
 

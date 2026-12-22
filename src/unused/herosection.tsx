@@ -34,6 +34,7 @@ import {
   TrendingUp,
   Star,
   Headphones,
+  Facebook, Instagram, Twitter, Linkedin
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -103,6 +104,29 @@ export default function HeroSection({
 }: HeroSectionProps) {
   const t = useTranslations()
   const router = useRouter()
+
+  const heroSocialLinks = [
+    {
+      name: 'Instagram',
+      icon: Instagram,
+      href: 'https://www.instagram.com/vaazhga._.valamudan?igsh=MXA1OGp5cnY5ZHR6YQ==',
+    },
+    {
+      name: 'Facebook',
+      icon: Facebook,
+      href: 'https://www.facebook.com/share/1Cp5XJwHHC/',
+    },
+    {
+      name: 'Twitter',
+      icon: Twitter,
+      href: 'https://x.com/VaazhgaValam?t=Iu-WpKa3cvAT-h3BHUBdYg&s=09',
+    },
+    {
+      name: 'LinkedIn',
+      icon: Linkedin,
+      href: 'https://www.linkedin.com/in/vaazhga-valamudan-tn',
+    },
+  ]
 
   const slides: SlideData[] = useMemo(
     () => [
@@ -595,124 +619,142 @@ export default function HeroSection({
           {/* ============================================
                RIGHT IMAGE SLIDER
                ============================================ */}
-          <aside className="order-1 lg:order-2 relative" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}>
-            <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/50 aspect-[4/3] max-w-lg mx-auto lg:max-w-none">
-              {/* Progress Bar */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-black/30 z-20">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-yellow-400 to-yellow-500"
-                  style={{ width: `${progress}%` }}
-                  transition={{ duration: 0.05 }}
-                />
+          <aside className="order-1 lg:order-2 relative lg:-translate-x-4" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}>
+            <div className="relative">
+              {/* Social Media Links - Right Side */}
+              <div className="hidden lg:flex absolute -left-4 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
+                {heroSocialLinks.map(({ name, icon: Icon, href }) => (
+                  <Link
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={name}
+                    title={name}
+                    className="w-10 h-10 rounded-full bg-[#2a1407]/90 border border-yellow-400/50 flex items-center justify-center text-white shadow-lg hover:bg-yellow-400 hover:text-[#2a1407] hover:scale-110 transition-all duration-300"
+                  >
+                    <Icon size={19} />
+                  </Link>
+                ))}
+              </div>
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/50 aspect-[4/3] max-w-lg mx-auto lg:max-w-none">
+                {/* Progress Bar */}
+                <div className="absolute top-0 left-0 right-0 h-1 bg-black/30 z-20">
+                  <motion.div
+                    className="h-full bg-gradient-to-r from-yellow-400 to-yellow-500"
+                    style={{ width: `${progress}%` }}
+                    transition={{ duration: 0.05 }}
+                  />
+                </div>
+
+                {/* Image Slides */}
+                <AnimatePresence mode="wait">
+                  <motion.div key={currentSlide} variants={imageVariants} initial="hidden" animate="visible" exit="exit" className="absolute inset-0">
+                    {/* Using img tag for better compatibility */}
+                    <Image
+                      src={currentSlideData.image}
+                      alt={currentSlideData.imageAlt}
+                      fill
+                      className="object-cover"
+                      priority={currentSlide === 0}
+                      loading={currentSlide === 0 ? undefined : 'lazy'}
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                    />
+
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+
+                    {/* Type Badge */}
+                    <div className="absolute top-4 left-4 px-3 py-2 bg-white text-[#2a1407] font-bold rounded-lg shadow-lg text-xs z-10">
+                      {currentSlideData.imageBadge}
+                    </div>
+
+                    {/* Image Content Overlay */}
+                    <div className="absolute bottom-0 left-0 right-0 p-4 z-10">
+                      <span className="inline-block px-2.5 py-1 bg-yellow-400 text-[#2a1407] text-[10px] font-bold rounded uppercase tracking-wide mb-2">
+                        {currentSlideData.type === 'buyer'
+                          ? t('Hero.SlideType.for_buyers')
+                          : currentSlideData.type === 'agent'
+                            ? t('Hero.SlideType.for_agents')
+                            : t('Hero.SlideType.services')}
+                      </span>
+                      <h3 className="text-white text-lg font-bold mb-0.5">{currentSlideData.imageTitle}</h3>
+                      <p className="text-white/70 text-xs">{currentSlideData.imageSubtitle}</p>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Navigation Arrows */}
+                <button
+                  onClick={prevSlide}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full bg-white/90 hover:bg-yellow-400 text-[#2a1407] shadow-lg transition-all duration-300 hover:scale-110 z-10"
+                  aria-label="Previous slide"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={nextSlide}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full bg-white/90 hover:bg-yellow-400 text-[#2a1407] shadow-lg transition-all duration-300 hover:scale-110 z-10"
+                  aria-label="Next slide"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
 
-              {/* Image Slides */}
-              <AnimatePresence mode="wait">
-                <motion.div key={currentSlide} variants={imageVariants} initial="hidden" animate="visible" exit="exit" className="absolute inset-0">
-                  {/* Using img tag for better compatibility */}
-                  <Image
-                    src={currentSlideData.image}
-                    alt={currentSlideData.imageAlt}
-                    fill
-                    className="object-cover"
-                    priority={currentSlide === 0}
-                    loading={currentSlide === 0 ? undefined : 'lazy'}
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
-
-                  {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-
-                  {/* Type Badge */}
-                  <div className="absolute top-4 left-4 px-3 py-2 bg-white text-[#2a1407] font-bold rounded-lg shadow-lg text-xs z-10">
-                    {currentSlideData.imageBadge}
-                  </div>
-
-                  {/* Image Content Overlay */}
-                  <div className="absolute bottom-0 left-0 right-0 p-4 z-10">
-                    <span className="inline-block px-2.5 py-1 bg-yellow-400 text-[#2a1407] text-[10px] font-bold rounded uppercase tracking-wide mb-2">
-                      {currentSlideData.type === 'buyer'
-                        ? t('Hero.SlideType.for_buyers')
-                        : currentSlideData.type === 'agent'
-                          ? t('Hero.SlideType.for_agents')
-                          : t('Hero.SlideType.services')}
-                    </span>
-                    <h3 className="text-white text-lg font-bold mb-0.5">{currentSlideData.imageTitle}</h3>
-                    <p className="text-white/70 text-xs">{currentSlideData.imageSubtitle}</p>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Navigation Arrows */}
-              <button
-                onClick={prevSlide}
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full bg-white/90 hover:bg-yellow-400 text-[#2a1407] shadow-lg transition-all duration-300 hover:scale-110 z-10"
-                aria-label="Previous slide"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={nextSlide}
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full bg-white/90 hover:bg-yellow-400 text-[#2a1407] shadow-lg transition-all duration-300 hover:scale-110 z-10"
-                aria-label="Next slide"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Dots Navigation */}
-            <div className="flex justify-center gap-2 mt-4" role="tablist" aria-label="Slide navigation">
-              {slides.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToSlide(index)}
-                  className={`h-2 rounded-full transition-all duration-300 ${currentSlide === index ? 'w-7 bg-yellow-400' : 'w-2 bg-white/30 hover:bg-white/50'
-                    }`}
-                  role="tab"
-                  aria-selected={currentSlide === index}
-                  aria-label={`Go to slide ${index + 1}: ${slides[index].badge}`}
-                />
-              ))}
-            </div>
-
-            {/* Trust Badges with Real Stats */}
-            <div className="flex flex-wrap justify-center gap-2 mt-4">
-              {[
-                {
-                  icon: <Shield className="w-3.5 h-3.5" />,
-                  text: allStats?.totalProperties
-                    ? `${allStats.totalProperties}+ ${t('Hero.TrustBadges.verified_properties')}`
-                    : t('Hero.TrustBadges.verified_properties'),
-                  show: true,
-                },
-                {
-                  icon: <Users className="w-3.5 h-3.5" />,
-                  text: allStats?.totalAgents ? `${allStats.totalAgents}+ ${t('Hero.TrustBadges.kyc_agents')}` : t('Hero.TrustBadges.kyc_agents'),
-                  show: true,
-                },
-                {
-                  icon: <Map className="w-3.5 h-3.5" />,
-                  text: allStats?.totalDistricts
-                    ? `${allStats.totalDistricts} ${t('Hero.TrustBadges.districts')}`
-                    : t('Hero.TrustBadges.all_districts'),
-                  show: true,
-                },
-                {
-                  icon: <Headphones className="w-3.5 h-3.5" />,
-                  text: t('Hero.TrustBadges.support_247'),
-                  show: true,
-                },
-              ]
-                .filter(badge => badge.show)
-                .map((badge, index) => (
-                  <div
+              {/* Dots Navigation */}
+              <div className="flex justify-center gap-2 mt-4" role="tablist" aria-label="Slide navigation">
+                {slides.map((_, index) => (
+                  <button
                     key={index}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 backdrop-blur-sm border border-white/10 rounded-full text-white/80 text-[11px] font-medium hover:bg-yellow-400/15 hover:border-yellow-400/30 hover:text-yellow-400 transition-all duration-300 cursor-default"
-                  >
-                    <span className="text-yellow-400">{badge.icon}</span>
-                    <span>{badge.text}</span>
-                  </div>
+                    onClick={() => goToSlide(index)}
+                    className={`h-2 rounded-full transition-all duration-300 ${currentSlide === index ? 'w-7 bg-yellow-400' : 'w-2 bg-white/30 hover:bg-white/50'
+                      }`}
+                    role="tab"
+                    aria-selected={currentSlide === index}
+                    aria-label={`Go to slide ${index + 1}: ${slides[index].badge}`}
+                  />
                 ))}
+              </div>
+
+              {/* Trust Badges with Real Stats */}
+              <div className="flex flex-wrap justify-center gap-2 mt-4">
+                {[
+                  {
+                    icon: <Shield className="w-3.5 h-3.5" />,
+                    text: allStats?.totalProperties
+                      ? `${allStats.totalProperties}+ ${t('Hero.TrustBadges.verified_properties')}`
+                      : t('Hero.TrustBadges.verified_properties'),
+                    show: true,
+                  },
+                  {
+                    icon: <Users className="w-3.5 h-3.5" />,
+                    text: allStats?.totalAgents ? `${allStats.totalAgents}+ ${t('Hero.TrustBadges.kyc_agents')}` : t('Hero.TrustBadges.kyc_agents'),
+                    show: true,
+                  },
+                  {
+                    icon: <Map className="w-3.5 h-3.5" />,
+                    text: allStats?.totalDistricts
+                      ? `${allStats.totalDistricts} ${t('Hero.TrustBadges.districts')}`
+                      : t('Hero.TrustBadges.all_districts'),
+                    show: true,
+                  },
+                  {
+                    icon: <Headphones className="w-3.5 h-3.5" />,
+                    text: t('Hero.TrustBadges.support_247'),
+                    show: true,
+                  },
+                ]
+                  .filter(badge => badge.show)
+                  .map((badge, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 backdrop-blur-sm border border-white/10 rounded-full text-white/80 text-[11px] font-medium hover:bg-yellow-400/15 hover:border-yellow-400/30 hover:text-yellow-400 transition-all duration-300 cursor-default"
+                    >
+                      <span className="text-yellow-400">{badge.icon}</span>
+                      <span>{badge.text}</span>
+                    </div>
+                  ))}
+              </div>
             </div>
           </aside>
         </div>
