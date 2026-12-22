@@ -622,7 +622,7 @@ export default function HeroSection({
           <aside className="order-1 lg:order-2 relative lg:-translate-x-4" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}>
             <div className="relative">
               {/* Social Media Links - Right Side */}
-              <div className="hidden lg:flex absolute -left-4 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
+              <div className="hidden lg:flex absolute -right-11 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
                 {heroSocialLinks.map(({ name, icon: Icon, href }) => (
                   <Link
                     key={name}
