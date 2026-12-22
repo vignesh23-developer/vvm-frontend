@@ -345,19 +345,20 @@ export default function HeroSection({
   // Auto-slide with progress
   useEffect(() => {
     const interval = setInterval(() => {
-      if (!isPaused) {
-        setProgress(prev => {
-          const newProgress = prev + (50 / SLIDE_DURATION) * 100
-          if (newProgress >= 100) {
-            setCurrentSlide(curr => (curr + 1) % TOTAL_SLIDES)
-            return 0
-          }
-          return newProgress
-        })
-      }
+      setProgress(prev => {
+        const newProgress = prev + (50 / SLIDE_DURATION) * 100
+
+        if (newProgress >= 100) {
+          setCurrentSlide(curr => (curr + 1) % TOTAL_SLIDES)
+          return 0
+        }
+
+        return newProgress
+      })
     }, 50)
+
     return () => clearInterval(interval)
-  }, [isPaused, TOTAL_SLIDES])
+  }, [TOTAL_SLIDES])
 
   // Loading state
   useEffect(() => {
@@ -541,7 +542,7 @@ export default function HeroSection({
           {/* ============================================
                LEFT CONTENT - Animated Text
                ============================================ */}
-          <article className="order-2 lg:order-1" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}>
+          <article className="order-2 lg:order-1">
             <AnimatePresence mode="wait">
               <motion.div key={currentSlide} variants={containerVariants} initial="hidden" animate="visible" exit="exit" className="space-y-4">
                 {/* Badge */}
@@ -619,7 +620,7 @@ export default function HeroSection({
           {/* ============================================
                RIGHT IMAGE SLIDER
                ============================================ */}
-          <aside className="order-1 lg:order-2 relative lg:-translate-x-4" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}>
+          <aside className="order-1 lg:order-2 relative lg:-translate-x-4">
             <div className="relative">
               {/* Social Media Links - Right Side */}
               <div className="hidden lg:flex absolute -right-11 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
