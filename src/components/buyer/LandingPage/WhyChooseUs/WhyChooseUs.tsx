@@ -44,18 +44,6 @@ export default function WhyChooseUs() {
       icon: CheckCircle2,
       key: 'zero_brokerage',
     },
-    {
-      icon: Scale,
-      key: 'legal_assistance',
-    },
-    {
-      icon: Landmark,
-      key: 'emi_loan_support',
-    },
-    {
-      icon: FileText,
-      key: 'transparent_pricing',
-    },
   ]
 
   return (

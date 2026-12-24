@@ -103,7 +103,7 @@ export default function SitePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Popular Properties + Popular Services */}
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(280px,0.85fr)] gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(240px,0.55fr)] gap-6 items-start">
             <motion.div
               variants={sectionVariants}
               initial="hidden"
@@ -146,7 +146,7 @@ export default function SitePage() {
                 </div>
 
 
-               <div className="h-[1220px] overflow-hidden">
+                <div className="h-[1220px] w-[180px] overflow-hidden">
                   <motion.div
                     className="flex flex-col gap-4"
                     initial={{ y: '0%' }}
@@ -165,19 +165,15 @@ export default function SitePage() {
                         <Link
                           key={`${service.name}-${index}`}
                           href="/ads-list"
-                          className="group shrink-0 bg-white border border-gray-200 rounded-xl p-5 hover:border-yellow-400 hover:shadow-lg transition-all duration-300"
+                          className="group shrink-0 w-full max-w-[250px] mx-auto bg-white border border-gray-200 rounded-xl p-4 hover:border-yellow-400 hover:shadow-lg transition-all duration-300"
                         >
-                          <div className="w-10 h-10 rounded-lg bg-yellow-50 flex items-center justify-center mb-3 group-hover:bg-yellow-100 transition">
+                          <div className="w-10 h-10 rounded-lg bg-yellow-50 flex items-center justify-center mb-2 group-hover:bg-yellow-100 transition">
                             <Icon className="w-5 h-5 text-[#8B5E00]" />
                           </div>
 
-                          <h3 className="text-base font-bold text-[#2a1407] mb-1">
+                          <h3 className="text-base font-bold text-[#2a1407]">
                             {service.name}
                           </h3>
-
-                          <p className="text-sm text-gray-600">
-                            {service.description}
-                          </p>
                         </Link>
                       )
                     })}

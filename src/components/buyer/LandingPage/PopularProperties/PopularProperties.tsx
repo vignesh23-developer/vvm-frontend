@@ -79,7 +79,7 @@ export default function PopularProperties({
   const router = useRouter()
   const [hovered, setHovered] = useState<number | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 4 // 3 cards per row × 2 rows = 6 cards per page
+  const itemsPerPage = 6 // 3 cards per row × 2 rows = 6 cards per page
 
   // const { items, total } = usePopularProperties({
   //   page: 1,
@@ -278,7 +278,7 @@ export default function PopularProperties({
             variants={containerVariants}
             initial="hidden"
             animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"
+            className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4"
           >
             {currentPageItems.map((item: PopularPropertyDto, index: number) => (
               <motion.div

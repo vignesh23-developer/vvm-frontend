@@ -62,7 +62,11 @@ const NAV_LINKS = [
 ]
 
 /** Public nav targets that require login — stay on current page and open modal for guests */
-const AUTH_GATE_PUBLIC_HREFS = new Set<string>(['/ads-list', '/properties-registration'])
+const AUTH_GATE_PUBLIC_HREFS = new Set<string>([
+  '/ads-list',
+  '/properties-registration',
+  '/agents-list',
+])
 
 type SimpleNavItem = {
   href: string

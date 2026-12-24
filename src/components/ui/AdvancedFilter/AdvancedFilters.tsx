@@ -56,6 +56,40 @@ interface AdvancedFiltersProps {
   hideTriggerButton?: boolean
 }
 
+const formatCompactPrice = (value: number) => {
+  if (!value) return ''
+
+  if (value >= 10000000) {
+    return `${Number((value / 10000000).toFixed(2))}Cr`
+  }
+
+  if (value >= 100000) {
+    return `${Number((value / 100000).toFixed(2))}L`
+  }
+
+  if (value >= 1000) {
+    return `${Number((value / 1000).toFixed(2))}K`
+  }
+
+  return String(value)
+}
+
+const parseCompactPrice = (value: string) => {
+  const input = value.trim().toLowerCase().replace(/,/g, '')
+
+  if (!input) return 0
+
+  const number = parseFloat(input)
+
+  if (Number.isNaN(number)) return 0
+
+  if (input.endsWith('cr')) return number * 10000000
+  if (input.endsWith('l')) return number * 100000
+  if (input.endsWith('k')) return number * 1000
+
+  return number
+}
+
 type PriceRange = { label: string; min: number; max: number | null }
 type FilterOption = { value: string; label: string }
 
@@ -934,12 +968,15 @@ function FilterContent({
                       Min
                     </label>
                     <input
-                      type="number"
-                      min={1000}
-                      value={filters.priceRange[0] || ''}
+                      type="text"
+                      inputMode="decimal"
+                      value={formatCompactPrice(filters.priceRange[0])}
                       onChange={e => {
-                        const rawValue = e.target.value
-                        const value = rawValue === '' ? 0 : Math.min(50000000, Number(rawValue))
+                        const value = Math.min(
+                          50000000,
+                          parseCompactPrice(e.target.value)
+                        )
+
                         updateFilter('priceRange', [
                           value,
                           filters.priceRange[1],
@@ -955,16 +992,17 @@ function FilterContent({
                       Max
                     </label>
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       value={
                         filters.priceRange[1] >= 50000000
                           ? ''
-                          : filters.priceRange[1]
+                          : formatCompactPrice(filters.priceRange[1])
                       }
                       onChange={e => {
                         const value = e.target.value === ''
                           ? 50000000
-                          : Number(e.target.value)
+                          : Math.min(50000000, parseCompactPrice(e.target.value))
 
                         updateFilter('priceRange', [
                           filters.priceRange[0],

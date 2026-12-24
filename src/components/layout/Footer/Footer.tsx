@@ -116,9 +116,9 @@ export default function Footer() {
                 className="w-[180px] sm:w-[200px] h-auto..."
               />
             </Link>
-            <p className="text-sm text-gray-300 leading-relaxed mb-6">
+            {/* <p className="text-sm text-gray-300 leading-relaxed mb-6">
               {t('Footer.desc') || "Tamil Nadu's trusted platform for buying, selling, and renting properties with verified listings."}
-            </p>
+            </p> */}
 
             {/* Social Media Icons */}
             <div className="grid grid-cols-4 gap-2 w-fit">
@@ -168,7 +168,7 @@ export default function Footer() {
                   <br />
                   No D-54/1, SP Arcade, Thillai Nagar,
                   <br />
-                  Tiruchirappalli â€“ 620018.
+                  Tiruchirappalli - 620018.
                 </p>
               </div>
 
@@ -177,9 +177,14 @@ export default function Footer() {
                 <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center flex-shrink-0 group-hover:bg-yellow-500/20 transition-colors">
                   <Phone size={16} className="text-yellow-400" />
                 </div>
-                <a href="tel:+918680089800" className="text-sm text-gray-300 hover:text-yellow-400 transition-colors">
-                  +91 86800 89800
-                </a>
+                <div className="flex flex-col gap-1">
+                  <a href="tel:+918680089800" className="text-sm text-gray-300 hover:text-yellow-400 transition-colors">
+                    +91 86800 89800
+                  </a>
+                  <a href="tel:+918680089300" className="text-sm text-gray-300 hover:text-yellow-400 transition-colors">
+                    +91 86800 89300
+                  </a>
+                </div>
               </div>
 
               {/* Email */}
