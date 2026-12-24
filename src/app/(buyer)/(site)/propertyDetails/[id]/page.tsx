@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { Roles, getUserRoles, hasRole, type UserRole } from '@/utils/roles/roles'
 import { maskName, maskPhone } from '@/utils/converter/maskedFirstTwoChar'
 import Link from 'next/link'
+import PropertyCard from '@/components/buyer/PropertyCard/PropertyCard'
 import {
   Heart,
   Share2,
@@ -2120,52 +2121,17 @@ const page = () => {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: idx * 0.1 }}
-                    whileHover={cardHover}
-                    className="flex-shrink-0 w-80 flex flex-col bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer"
+                    className="flex-shrink-0 w-80"
                     style={{ scrollSnapAlign: 'start' }}
-                    onClick={() => router.push(`/propertyDetails/${property.id}`)}
                   >
-                    <div className="relative h-48 w-full overflow-hidden flex-shrink-0">
-                      <Image
-                        src={property?.media?.[0]?.media_type === 'IMAGE' ? property?.media?.[0]?.url : '/villa.png'}
-                        alt={property.title || 'Property'}
-                        fill
-                        className="object-cover transition-transform duration-500 hover:scale-110"
-                      />
-                      <div className="absolute top-3 right-3 flex gap-2">
-                        {property.is_published && (
-                          <span className="px-2 py-1 rounded-full bg-yellow-50 border border-yellow-200 text-yellow-700 text-xs font-semibold backdrop-blur-sm">
-                            Verified
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="p-4 flex flex-col flex-1">
-                      <div className="mb-3">
-                        <h3 className="font-bold text-[#2a1407] mb-1 line-clamp-1">{property.title || 'Property'}</h3>
-                        <p className="text-sm text-gray-600 line-clamp-1 flex items-center gap-1">
-                          <MapPin size={14} className="text-yellow-600 flex-shrink-0" />
-                          {property.district}
-                          {property.district && property.city && ', '}
-                          {property.city}
-                        </p>
-                      </div>
-
-                      <div className="mt-auto flex items-center justify-between pt-3 border-t border-gray-50 bg-gray-50/50 -mx-4 -mb-4 px-4 py-3">
-                        <div>
-                          <p className="text-[10px] uppercase text-gray-500 font-medium tracking-wide mb-0.5">Price</p>
-                          <p className="text-lg font-bold text-[#2a1407]">
-                            {resolvePropertyPriceLabel(property)}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-[10px] uppercase text-gray-500 font-medium tracking-wide mb-0.5">Size</p>
-                          <p className="text-sm font-semibold text-gray-700">
-                            {resolvePropertySizeLabel(property)}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                    <PropertyCard
+                      {...property}
+                      primaryActionLabel="View Details"
+                      onPrimaryAction={() =>
+                        router.push(`/propertyDetails/${property.id}`)
+                      }
+                      isVerified={property.approval_status === 'APPROVED'}
+                    />
                   </motion.div>
                 ))}
               </div>

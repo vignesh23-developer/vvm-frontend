@@ -381,11 +381,11 @@ function PropertyCardComponent(props: PropertiesCardProps) {
         {hasOffer && (
           <div
             onClick={stopCardClick}
-            title={offerText}
+            title="OFFER"
             className="absolute bottom-3 left-3 z-10 flex max-w-[65%] items-center gap-1.5 rounded-full bg-[#f9c900] px-3 py-2 text-[11px] font-bold text-[#291707] shadow-md"
           >
             <Tag size={13} className="shrink-0" />
-            <span className="truncate">{offerText}</span>
+            <span className="truncate">OFFER</span>
           </div>
         )}
 
