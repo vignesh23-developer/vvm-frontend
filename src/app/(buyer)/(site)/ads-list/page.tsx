@@ -448,7 +448,7 @@ function AdsListPageContent() {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    Ã—
+                    ×
                   </button>
                 </span>
               ))}
@@ -464,7 +464,7 @@ function AdsListPageContent() {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    Ã—
+                    ×
                   </button>
                 </span>
               ))}
@@ -480,7 +480,7 @@ function AdsListPageContent() {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    Ã—
+                    ×
                   </button>
                 </span>
               ))}
@@ -496,7 +496,7 @@ function AdsListPageContent() {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    Ã—
+                    ×
                   </button>
                 </span>
               ))}

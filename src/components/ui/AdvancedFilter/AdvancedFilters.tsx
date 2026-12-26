@@ -93,7 +93,7 @@ const parseCompactPrice = (value: string) => {
 type PriceRange = { label: string; min: number; max: number | null }
 type FilterOption = { value: string; label: string }
 
-// Frontend defaults ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ only overridden where the backend provides values.
+// Frontend defaults only overridden where the backend provides values.
 const defaultListingTypes: string[] = ['SALE', 'RENT']
 const defaultStatuses: string[] = ['AVAILABLE', 'SOLD', 'RENTED']
 const defaultProjectStatuses: string[] = ['CURRENT', 'UPCOMING', 'COMPLETED']
@@ -264,7 +264,7 @@ export default function AdvancedFilters({
     return buckets.map(b => ({ value: String(b.value ?? ''), label: String(b.label ?? b.value ?? '') })).filter(o => o.value && o.label)
   }
 
-  // Values driven purely by backend ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ no local fallbacks.
+  // Values driven purely by backend  no local fallbacks.
   const listingTypes = transformFilterBuckets((activeBackendFilters as any).listing_types)
 
   const statuses = transformFilterBuckets((activeBackendFilters as any).statuses)
@@ -274,10 +274,10 @@ export default function AdvancedFilters({
   // If backend doesn't send stats, the list stays empty.
   const backendPriceStats = (activeBackendFilters as any).price
   const priceRanges: PriceRange[] = [
-    { label: 'Under ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹1L', min: 0, max: 100000 },
-    { label: 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹5L - ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹20L', min: 500000, max: 2000000 },
-    { label: 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹20L - ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹80L', min: 2000000, max: 8000000 },
-    { label: 'Above ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹80L', min: 8000000, max: null },
+    { label: 'Under1L', min: 0, max: 100000 },
+    { label: '5L -20L', min: 500000, max: 2000000 },
+    { label: '20L - 80L', min: 2000000, max: 8000000 },
+    { label: 'Above 80L', min: 8000000, max: null },
   ]
 
 

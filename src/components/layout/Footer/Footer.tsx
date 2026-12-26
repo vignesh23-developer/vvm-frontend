@@ -164,7 +164,9 @@ export default function Footer() {
                   <MapPin size={16} className="text-yellow-400" />
                 </div>
                 <p className="text-sm text-gray-300 leading-snug group-hover:text-white transition-colors">
-                  Vaazhga Valamudan Digital Realty,
+                  <span className="whitespace-nowrap">
+                    Vaazhga Valamudan Digital Realty,
+                  </span>
                   <br />
                   No D-54/1, SP Arcade, Thillai Nagar,
                   <br />
@@ -270,7 +272,7 @@ export default function Footer() {
 
         {/* Footer Bottom: Copyright */}
         <div className="pt-6 border-t border-white/5 flex flex-col md:flex-row md:flex-wrap justify-center items-center gap-2 md:gap-3 text-sm text-gray-500 text-center">
-          <p className="leading-relaxed text-gray-300">Â© {new Date().getFullYear()} Vaazhga Valamudan. All Rights Reserved.</p>
+          <p className="leading-relaxed text-gray-300">© {new Date().getFullYear()} Vaazhga Valamudan. All Rights Reserved.</p>
         </div>
       </div>
       <style jsx>{`

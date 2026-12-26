@@ -1,6 +1,6 @@
 {
   "Hero": {
-    "title": "Vaazhga Valamudan ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ Tamil Nadu's Premier Real Estate Platform | Buy, Sell, Rent Verified Properties in Tiruchirappalli & Beyond",
+    "title": "Vaazhga Valamudan“ Tamil Nadu's Premier Real Estate Platform | Buy, Sell, Rent Verified Properties in Tiruchirappalli & Beyond",
     "HeroMenu": {
       "buy": "Buy",
       "sale": "Sale",
@@ -371,7 +371,7 @@
     "description": "Watch our brand stories, company introduction, registration & joining offers, and latest promo videos all in one place.",
     "watchVideo": "Watch Video",
     "badge": "Explore Properties",
-    "view_full_tour": "View Full Tour",
+    "view_full_tour": "View Full Video",
      "videos": {
       "1": "The Countdown Begins | Coming Soon",
       "2": "Vaazhga Valamudan Digital Realty Solutions",
@@ -408,7 +408,7 @@
     "subscribe": "Subscribe",
     "installNow": "Install Now",
     "quickInstall": "Quick Install",
-    "installed": "Installed ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“",
+    "installed": "Installed",
     "installSuccess": "App installed successfully!",
     "addTo": "Add to",
     "homeScreen": "Home Screen",

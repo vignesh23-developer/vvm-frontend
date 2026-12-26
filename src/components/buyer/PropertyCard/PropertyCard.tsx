@@ -388,23 +388,6 @@ function PropertyCardComponent(props: PropertiesCardProps) {
             <span className="truncate">OFFER</span>
           </div>
         )}
-
-        {/* Favorite Only */}
-        {handleFavorite && (
-          <div
-            onClick={stopCardClick}
-            title="Favourite"
-            className="absolute bottom-3 right-2.5 z-10 rounded-xl shadow-lg"
-          >
-            <FavoriteButton
-              propertyId={id}
-              isUserFavorited={isUserFavorited}
-              onToggleFavorite={handleFavorite}
-              size={15}
-              favoriteCount={favorite_count}
-            />
-          </div>
-        )}
       </div>
 
       {/* Property Content */}
@@ -424,7 +407,7 @@ function PropertyCardComponent(props: PropertiesCardProps) {
             </div>
           </div>
 
-          {/* Location + Share Button */}
+          {/* Location + Share + Favourite */}
           <div className="mt-2 flex items-center justify-between gap-2 text-sm text-[#291707]">
             <div className="flex min-w-0 items-center gap-1.5">
               <MapPin size={15} className="shrink-0 text-[#bd8300]" />
@@ -433,16 +416,33 @@ function PropertyCardComponent(props: PropertiesCardProps) {
               </p>
             </div>
 
-            {handleShare && (
-              <button
-                type="button"
-                onClick={handleShareClick}
-                title="Share"
-                className="shrink-0 rounded-lg border border-gray-200 bg-white p-2 text-[#291707] shadow-sm transition hover:bg-gray-100"
-              >
-                <Share2 size={16} />
-              </button>
-            )}
+            <div className="flex shrink-0 items-center gap-2">
+              {handleShare && (
+                <button
+                  type="button"
+                  onClick={handleShareClick}
+                  title="Share"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-[#291707] shadow-sm transition hover:bg-gray-100"
+                >
+                  <Share2 size={16} />
+                </button>
+              )}
+
+              {handleFavorite && (
+                <div
+                  onClick={stopCardClick}
+                  title="Favourite"
+                >
+                  <FavoriteButton
+                    propertyId={id}
+                    isUserFavorited={isUserFavorited}
+                    onToggleFavorite={handleFavorite}
+                    size={16}
+                    favoriteCount={favorite_count}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

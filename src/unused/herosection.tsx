@@ -34,7 +34,7 @@ import {
   TrendingUp,
   Star,
   Headphones,
-  Facebook, Instagram, Twitter, Linkedin
+  Facebook, Instagram, Twitter, Linkedin, Youtube, Send
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -107,6 +107,11 @@ export default function HeroSection({
 
   const heroSocialLinks = [
     {
+      name: 'WhatsApp',
+      icon: Phone,
+      href: 'https://whatsapp.com/channel/0029VbCK0k41HsppK1avNo01',
+    },
+    {
       name: 'Instagram',
       icon: Instagram,
       href: 'https://www.instagram.com/vaazhga._.valamudan?igsh=MXA1OGp5cnY5ZHR6YQ==',
@@ -126,6 +131,18 @@ export default function HeroSection({
       icon: Linkedin,
       href: 'https://www.linkedin.com/in/vaazhga-valamudan-tn',
     },
+    {
+      name: 'Telegram',
+      icon: Send,
+      href: 'https://t.me/boost/vaazhgavalamudanvvdrs',
+    },
+    {
+      name: 'YouTube',
+      icon: Youtube,
+      href: 'https://www.youtube.com/@VaazhgaValamudan-TN',
+    },
+
+
   ]
 
   const slides: SlideData[] = useMemo(
@@ -632,9 +649,9 @@ export default function HeroSection({
                     rel="noopener noreferrer"
                     aria-label={name}
                     title={name}
-                    className="w-10 h-10 rounded-full bg-[#2a1407]/90 border border-yellow-400/50 flex items-center justify-center text-white shadow-lg hover:bg-yellow-400 hover:text-[#2a1407] hover:scale-110 transition-all duration-300"
+                    className="w-8 h-8 rounded-full bg-[#2a1407]/90 border border-yellow-400/50 flex items-center justify-center text-white shadow-lg hover:bg-yellow-400 hover:text-[#2a1407] hover:scale-110 transition-all duration-300"
                   >
-                    <Icon size={19} />
+                    <Icon size={14} />
                   </Link>
                 ))}
               </div>

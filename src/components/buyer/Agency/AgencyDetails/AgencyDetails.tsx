@@ -81,7 +81,7 @@ function InfoItem({ label, value, icon, href }: InfoItemProps) {
   return content
 }
 
-const PROPERTIES_PER_PAGE = 2
+const PROPERTIES_PER_PAGE = 6
 const DEFAULT_TABS = ['All']
 
 const extractYouTubeVideoId = (rawUrl: string): string | null => {
@@ -171,6 +171,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isSharing, setIsSharing] = useState<boolean>(false)
   const [isContactRevealed, setIsContactRevealed] = useState(false)
+  const [isContactConfirmOpen, setIsContactConfirmOpen] = useState(false)
   const [agentIdProperties, setAgentIdProperties] = useState<any>(null)
   const [agencyData, setAgencyData] = useState<AgentCompanyProfile | null>(null)
   const [isFetching, setIsFetching] = useState<boolean>(true)
@@ -412,10 +413,15 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
     }
   }, [decodedName, t])
 
+  useEffect(() => {
+    setIsContactRevealed(false)
+    setIsContactConfirmOpen(false)
+  }, [decodedName])
+
   const establishedYear = useMemo(() => {
-    if (!agencyData?.createdAt) return 'Ã¢â‚¬â€'
+    if (!agencyData?.createdAt) return '_'
     const year = new Date(agencyData.createdAt).getFullYear()
-    return Number.isNaN(year) ? 'Ã¢â‚¬â€' : String(year)
+    return Number.isNaN(year) ? '_' : String(year)
   }, [agencyData?.createdAt])
 
   const highlightStats = useMemo(
@@ -428,17 +434,17 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
       return [
         {
           label: 'Total Listings',
-          value: isLoading ? 'Ã¢â‚¬â€' : visibleListings,
+          value: isLoading ? '_' : visibleListings,
           Icon: Building2,
         },
         {
           label: 'Active Properties',
-          value: isLoading ? 'Ã¢â‚¬â€' : visibleActive,
+          value: isLoading ? '_' : visibleActive,
           Icon: Sparkles,
         },
         {
           label: 'Company Name',
-          value: agencyData?.companyName || 'Ã¢â‚¬â€',
+          value: agencyData?.companyName || '_',
           Icon: Handshake,
         },
       ]
@@ -452,14 +458,14 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
   // const onlyAdminOrAgentCanViewContactDetails = isAgent || isAdmin
 
   const fullAddress = useMemo(() => {
-    // Agent & Admin Ã¢â€ â€™ full address
+    // Agent & Admin _ full address
     if (onlyAdminOrAgentCanViewContactDetails) {
       const parts = [agencyData?.address_line].filter(Boolean)
 
       return parts.join(', ')
     }
 
-    // Others Ã¢â€ â€™ only district & city
+    // Others _ only district & city
     return [agencyData?.district, agencyData?.city].filter(Boolean).join(', ')
   }, [
     isAgent,
@@ -474,7 +480,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
 
   const serviceRegions = useMemo(() => {
     const regions = [agencyData?.district, agencyData?.state, agencyData?.country].filter(Boolean)
-    return regions.length ? regions.join(', ') : 'Ã¢â‚¬â€'
+    return regions.length ? regions.join(', ') : '_'
   }, [agencyData?.district, agencyData?.state, agencyData?.country])
 
   const contactPhone = agencyData?.contact_phone || agencyData?.user?.phoneNumber || ''
@@ -724,7 +730,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
                     {(contactPhone || contactEmail) && (
                       <button
                         type="button"
-                        onClick={() => setIsContactRevealed(true)}
+                        onClick={() => setIsContactConfirmOpen(true)}
                         className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-amber-500 text-white font-bold hover:bg-amber-600 transition-all shadow-md shadow-amber-200"
                       >
                         <Phone size={18} /> Contact Agent
@@ -913,7 +919,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
 
                             {/* Contact Actions */}
                             <div className="flex items-center gap-2">
-                              {agent.phone && (
+                              {isContactRevealed && agent.phone && (
                                 <a
                                   href={`tel:${agent.phone}`}
                                   className="flex h-9 px-3 items-center gap-1.5 rounded-xl border border-stone-200 bg-white text-xs font-bold text-stone-700 hover:border-amber-400 hover:text-amber-700 transition-all shadow-sm"
@@ -921,7 +927,8 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
                                   <Phone size={14} className="text-stone-500" /> Call Agent
                                 </a>
                               )}
-                              {agent.email && (
+
+                              {isContactRevealed && agent.email && (
                                 <a
                                   href={`mailto:${agent.email}`}
                                   className="flex h-9 px-3 items-center gap-1.5 rounded-xl border border-stone-200 bg-white text-xs font-bold text-stone-700 hover:border-amber-400 hover:text-amber-700 transition-all shadow-sm"
@@ -990,6 +997,59 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
           </div>
         )}
       </div>
+      <AnimatePresence>
+        {isContactConfirmOpen && (
+          <motion.div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsContactConfirmOpen(false)}
+          >
+            <motion.div
+              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                <Phone size={22} />
+              </div>
+
+              <h3 className="text-xl font-bold text-stone-900">
+                Contact Agent
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-stone-600">
+                Do you want to view this agent's contact details?
+                Please confirm to continue.
+              </p>
+
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsContactConfirmOpen(false)}
+                  className="rounded-xl border border-stone-200 px-5 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsContactRevealed(true)
+                    setIsContactConfirmOpen(false)
+                  }}
+                  className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-amber-600"
+                >
+                  Accept
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   )
 }

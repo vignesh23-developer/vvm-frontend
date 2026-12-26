@@ -34,10 +34,7 @@ export function FavoriteButton({
         aria-label="Favourite"
         aria-pressed={isUserFavorited}
         onClick={() => onToggleFavorite(propertyId)}
-        className={`inline-flex items-center gap-2 rounded-full px-3 py-2 transition
-         shadow-sm border 
-         ${isUserFavorited ? 'border-rose-500 bg-rose-100 text-rose-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}
-         `}
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white p-0 text-[#291707] shadow-sm transition hover:bg-gray-100"
       >
         <motion.span
           title="Favourite"

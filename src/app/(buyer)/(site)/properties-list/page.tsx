@@ -874,7 +874,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    Ã—
+                    —
                   </button>
                 </span>
               ))}
@@ -908,7 +908,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    Ã—
+                    ×
                   </button>
                 </span>
               ))}
@@ -924,7 +924,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    Ã—
+                    ×
                   </button>
                 </span>
               ))}
@@ -940,7 +940,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    Ã—
+                  ×
                   </button>
                 </span>
               ))}
@@ -956,7 +956,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                    Ã—
+                    ×
                   </button>
                 </span>
               ))}

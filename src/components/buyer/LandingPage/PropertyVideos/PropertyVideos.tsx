@@ -415,7 +415,7 @@ export default function PropertyVideos() {
                       onClick={() => setSelectedVideo(item)}
                     >
                       <Play size={18} />
-                      <span>{t('ExploreVideo.view_full_tour') || 'View Full Tour'}</span>
+                      <span>{t('ExploreVideo.view_full_tour') || 'View Full Video'}</span>
                     </motion.button>
                   </div>
                 </div>
