@@ -131,7 +131,7 @@ const About = () => {
             }}
           >
             <Image
-              src="/logo-about.png?v=20261221"
+              src="/image.png?v=20261221"
               alt="Vaazhga Valamudan"
               width={250}
               height={250}

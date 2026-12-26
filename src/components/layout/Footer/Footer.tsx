@@ -137,7 +137,7 @@ export default function Footer() {
           </div>
 
           {/* Column 5: Contact Info */}
-          <div>
+          <div className="lg:pr-">
             <h3 className="font-semibold text-lg mb-5 text-yellow-500">{t('Footer.Headers.contact') || 'Contact Us'}</h3>
 
             <div className="space-y-4">

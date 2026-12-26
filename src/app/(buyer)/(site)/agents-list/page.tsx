@@ -7,13 +7,39 @@ import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import NextImage from 'next/image'
-
+import { BadgeCheck } from 'lucide-react'
 import { mockAgents, USE_MOCK_DATA } from './mockAgents'
 import { appEndpoints } from '@/services/endpoints'
 import { getMethod } from '@/services/service'
 import Pagination from '@/components/ui/CustomComponent/Paginations/Pagination'
 import useAgentCompanyProfile from '@/app/(buyer)/(site)/agents-list/(hooks)/useAgentCompanyProfile'
 
+const HIDDEN_AGENT_NAMES = [
+  'Vigneshwaran SK',
+  'Revathy Loganathan',
+]
+
+const normalizeAgentName = (value: unknown) =>
+  typeof value === 'string'
+    ? value.trim().replace(/\s+/g, ' ').toLowerCase()
+    : ''
+
+const isHiddenAgent = (agency: any) => {
+  const possibleNames = [
+    agency?.companyName,
+    agency?.profileName,
+    agency?.contact_name,
+    agency?.name,
+    `${agency?.user?.firstName || ''} ${agency?.user?.lastName || ''}`,
+  ]
+
+  return possibleNames.some(name =>
+    HIDDEN_AGENT_NAMES.some(
+      hiddenName =>
+        normalizeAgentName(name) === normalizeAgentName(hiddenName),
+    ),
+  )
+}
 // Agent Card Skeleton
 const AgentCardSkeleton = () => (
   <div className="flex h-full w-full animate-pulse flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
@@ -98,9 +124,9 @@ const AgentListPage = () => {
   const searchedAgencies = useMemo(() => {
     const query = debouncedSearchTerm.trim().toLowerCase()
 
-    const sourceData = USE_MOCK_DATA
-      ? mockAgents
-      : agentCompanyProfileData || []
+    const sourceData = (
+      USE_MOCK_DATA ? mockAgents : agentCompanyProfileData || []
+    ).filter((agency: any) => !isHiddenAgent(agency))
 
     if (query.length < 3) {
       return sourceData
@@ -152,26 +178,28 @@ const AgentListPage = () => {
       }
     })
 
-    ;(agentCompanyProfileData || []).forEach((agency: any) => {
-      const candidates = [
-        agency.companyName,
-        agency.profileName,
-        agency.contact_name,
-        agency.city,
-        agency.district,
-        agency.state,
-      ]
+      ; (agentCompanyProfileData || [])
+        .filter((agency: any) => !isHiddenAgent(agency))
+        .forEach((agency: any) => {
+          const candidates = [
+            agency.companyName,
+            agency.profileName,
+            agency.contact_name,
+            agency.city,
+            agency.district,
+            agency.state,
+          ]
 
-      candidates.forEach(value => {
-        if (typeof value === 'string') {
-          const lower = value.toLowerCase()
+          candidates.forEach(value => {
+            if (typeof value === 'string') {
+              const lower = value.toLowerCase()
 
-          if (lower.includes(query)) {
-            suggestionsSet.add(value)
-          }
-        }
-      })
-    })
+              if (lower.includes(query)) {
+                suggestionsSet.add(value)
+              }
+            }
+          })
+        })
 
     return Array.from(suggestionsSet).slice(0, 8)
   }, [debouncedSearchTerm, agentCompanyProfileData, backendSuggestions])
@@ -387,14 +415,21 @@ const AgentListPage = () => {
 
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
-                    {/* Verified Badge */}
-                    {agentProperty.isVerified && (
-                      <div className="absolute right-4 top-4 z-10">
-                        <span className="flex items-center gap-1 rounded-full border border-[#FEF3C7] bg-[#FFFBEB] px-3 py-1 text-xs font-bold text-[#B45309] shadow-sm">
+                    {/* Verified Icon with Hover Text */}
+                    <div className="absolute right-3 top-3 z-10">
+                      <div className="group relative">
+                        <div className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white shadow-md">
+                          <BadgeCheck
+                            size={21}
+                            className="text-emerald-600"
+                          />
+                        </div>
+
+                        <span className="pointer-events-none absolute right-0 top-full mt-2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100">
                           {t('AgentList.verified')}
                         </span>
                       </div>
-                    )}
+                    </div>
                   </div>
 
                   {/* Content Section */}
