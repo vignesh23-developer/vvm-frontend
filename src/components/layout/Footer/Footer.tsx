@@ -103,7 +103,7 @@ export default function Footer() {
     <footer className="bg-gradient-to-br from-[#2a1407] to-[#1a0a04] text-white px-4 sm:px-6 lg:px-10 py-12 font-sans border-t border-yellow-900/30">
       <div className="max-w-7xl mx-auto">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-8 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-12 mb-12">
           {/* Column 1: Brand, Description & Social */}
           <div className="lg:col-span-1 sm:col-span-2">
             <Link href={'/'} className="inline-flex items-center mb-5" aria-label="Vaazhga Valamudan Home">
@@ -183,6 +183,7 @@ export default function Footer() {
               </div>
             </div>
           </div>
+          <div className="hidden lg:block" />
         </div>
 
         {/* Divider */}

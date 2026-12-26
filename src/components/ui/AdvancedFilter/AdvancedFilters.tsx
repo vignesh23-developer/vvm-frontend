@@ -286,7 +286,13 @@ export default function AdvancedFilters({
   // - `propertyType` is used for `property_type` query param.
   // - `propertyCategoryId` is used for `property_category_id` query param (expects IDs).
   const propertyTypes = transformFilterBuckets((activeBackendFilters as any).property_types)
-  const propertyCategories = transformFilterOptions((activeBackendFilters as any).property_categories)
+  const propertyCategories = transformFilterOptions(
+    (activeBackendFilters as any).property_categories
+  ).filter((category: any) =>
+    String(category?.label ?? category?.name ?? category?.value ?? '')
+      .trim()
+      .toLowerCase() !== 'manikandan'
+  )
   const adsCategories = transformFilterOptions((activeBackendFilters as any).categories)
 
   const bedrooms = transformFilterBuckets((activeBackendFilters as any).bhk)
