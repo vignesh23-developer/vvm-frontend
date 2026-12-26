@@ -360,10 +360,10 @@ export default function AppPromo() {
                 >
                   {/* <div className="w-full h-full bg-[url('/app-promo.jpeg')] bg-contain bg-repeat-no-repeat bg-center" /> */}
                   <Image
-                    src="/app-promo.jpeg"
+                    src="/vvm-mobile-app.png"
                     alt="App Promo"
                     width={300}
-                    height={480}
+                    height={500}
                     className="absolute top-0 left-0 w-full h-full bg-contain bg-repeat-no-repeat bg-center pointer-events-none"
                   />
                 </motion.div>

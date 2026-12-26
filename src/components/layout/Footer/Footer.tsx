@@ -119,23 +119,6 @@ export default function Footer() {
             {/* <p className="text-sm text-gray-300 leading-relaxed mb-6">
               {t('Footer.desc') || "Tamil Nadu's trusted platform for buying, selling, and renting properties with verified listings."}
             </p> */}
-
-            {/* Social Media Icons */}
-            <div className="grid grid-cols-4 gap-2 w-fit">
-              {socialLinks.slice(4).map(({ label, icon: Icon, href, titleName }) => (
-                <Link
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={t(`Footer.${label}`)}
-                  className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center transition-all duration-300 hover:bg-yellow-500 hover:border-yellow-500 group"
-                  title={titleName}
-                >
-                  <Icon size={16} className="text-gray-300 group-hover:text-[#2a1407] transition-colors" />
-                </Link>
-              ))}
-            </div>
           </div>
 
           {/* Column 2: About */}
