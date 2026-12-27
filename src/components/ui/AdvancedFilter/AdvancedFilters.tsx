@@ -303,7 +303,7 @@ export default function AdvancedFilters({
   const amenities = transformFilterBuckets((activeBackendFilters as any).amenities)
 
   // These remain local-only toggles (no backend buckets), but they don't affect API params
-  // beyond simple flags, so we keep the UX defaults.
+
   const verifiedOptions = defaultVerifiedOptions
   const featuredOptions = defaultFeaturedOptions
 

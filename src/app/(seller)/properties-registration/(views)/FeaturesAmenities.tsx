@@ -115,6 +115,103 @@ export default function Step4FeaturesAmenities({
   const renderInputField = (feature: FeatureMappingDTO) => {
     const { feature_category_name, feature_category_id, feature_group_id, input_type, is_mandatory, options } = feature
 
+    // ROAD WIDTH - Numeric input with unit selector
+    const isRoadWidth =
+      feature_category_name?.trim().toLowerCase().replace(/[^a-z]/g, '') === 'roadwidth'
+
+    if (isRoadWidth) {
+      const existing = featureEntries.find(
+        f => f.feature_category_id === feature_category_id
+      )
+
+      const savedValue = String(existing?.value_text ?? '').trim()
+      const match = savedValue.match(/^(\d+(?:\.\d+)?)\s*(ft|meter)?$/i)
+
+      const roadWidthValue = match?.[1] ?? (
+        existing?.value_number !== undefined
+          ? String(existing.value_number)
+          : ''
+      )
+
+      const roadWidthUnit =
+        match?.[2]?.toLowerCase() === 'meter' ? 'meter' : 'ft'
+
+      const isTouched =
+        !!feature_category_id && touchedCategoryIds.has(feature_category_id)
+
+      const showRequiredError =
+        !!is_mandatory && isTouched && !roadWidthValue.trim()
+
+      const updateRoadWidth = (value: string, unit: string) => {
+        if (!value.trim()) {
+          if (existing) {
+            updateFeatureData(
+              feature_category_id ?? undefined,
+              feature_group_id ?? undefined,
+              { value_text: 'EMPTY', is_mandator: is_mandatory },
+              'text'
+            )
+          }
+          return
+        }
+
+        updateFeatureData(
+          feature_category_id ?? undefined,
+          feature_group_id ?? undefined,
+          {
+            value_text: `${value} ${unit}`,
+            is_mandator: is_mandatory,
+          },
+          'text'
+        )
+      }
+
+      return (
+        <div key={feature_category_id} className="mb-4">
+          <label className="block text-sm font-medium mb-1">
+            {feature_category_name}
+            {is_mandatory && <span className="text-red-500">*</span>}
+          </label>
+
+          <div className="flex">
+            <input
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Enter Road Width"
+              value={roadWidthValue}
+              onChange={e => {
+                markCategoryTouched(feature_category_id)
+                updateRoadWidth(e.currentTarget.value, roadWidthUnit)
+              }}
+              onBlur={() => markCategoryTouched(feature_category_id)}
+              className={`w-full rounded-l-md border p-2 focus:ring-2 focus:outline-none ${showRequiredError
+                  ? 'border-red-500 focus:ring-red-500'
+                  : 'border-gray-300 focus:ring-blue-500'
+                }`}
+            />
+
+            <select
+              value={roadWidthUnit}
+              onChange={e => {
+                updateRoadWidth(roadWidthValue, e.currentTarget.value)
+              }}
+              className="rounded-r-md border border-gray-300 p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            >
+              <option value="ft">ft</option>
+              <option value="meter">meter</option>
+            </select>
+          </div>
+
+          {showRequiredError && (
+            <p className="mt-1 text-xs text-red-600">
+              This field is required.
+            </p>
+          )}
+        </div>
+      )
+    }
+
     // TEXT / NUMERIC
     if (input_type?.includes('text') || input_type?.includes('numeric')) {
       return (
@@ -137,9 +234,8 @@ export default function Step4FeaturesAmenities({
                 <input
                   type={input_type.includes('text') ? 'text' : 'number'}
                   placeholder={`Enter ${feature_category_name}`}
-                  className={`w-full p-2 border rounded-md focus:ring-2 focus:outline-none ${
-                    showRequiredError ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'
-                  }`}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:outline-none ${showRequiredError ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'
+                    }`}
                   value={valueProp as any}
                   onChange={e => {
                     markCategoryTouched(feature_category_id)
@@ -260,9 +356,8 @@ export default function Step4FeaturesAmenities({
                       })
                     }
                   }}
-                  className={`flex items-center gap-2 rounded-lg border-2 px-3 py-2 transition ${
-                    selected ? 'border-[#2a1407] bg-red-50 shadow-sm' : 'border-gray-200 hover:border-gray-300'
-                  }`}
+                  className={`flex items-center gap-2 rounded-lg border-2 px-3 py-2 transition ${selected ? 'border-[#2a1407] bg-red-50 shadow-sm' : 'border-gray-200 hover:border-gray-300'
+                    }`}
                 >
                   {opt.icon && (
                     <div className="">

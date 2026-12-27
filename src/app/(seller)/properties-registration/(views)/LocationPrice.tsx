@@ -14,6 +14,20 @@ import { isLayoutCategory } from '@/utils/property/isLayoutCategory'
 interface Step2LocationPriceProps {
   formik: FormikProps<PropertyCreationFormValues>
   propertyCategories?: PropertyCategory[]
+}const formatCompactPrice = (value: unknown) => {
+  if (value === '' || value === null || value === undefined) return ''
+
+  const amount = Number(value)
+  if (!Number.isFinite(amount)) return ''
+
+  const compact = (number: number) =>
+    Number(number.toFixed(2)).toString()
+
+  if (amount >= 10000000) return `${compact(amount / 10000000)}Cr`
+  if (amount >= 100000) return `${compact(amount / 100000)}L`
+  if (amount >= 1000) return `${compact(amount / 1000)}K`
+
+  return String(amount)
 }
 
 const AREA_UNITS = ['Sqft', 'Cent', 'Acre'] as const
@@ -22,6 +36,17 @@ const LAYOUT_AREA_UNITS = ['Cent', 'Acre'] as const
 export default function Step2LocationPrice({ formik, propertyCategories = [] }: Step2LocationPriceProps) {
   const { values, errors, touched, handleChange, setFieldValue } = formik
   const [isMapView, setIsMapView] = useState(false)
+
+  const [priceDisplay, setPriceDisplay] = useState(
+    formatCompactPrice(values.price)
+  )
+  const [isPriceFocused, setIsPriceFocused] = useState(false)
+
+  useEffect(() => {
+    if (!isPriceFocused) {
+      setPriceDisplay(formatCompactPrice(values.price))
+    }
+  }, [values.price, isPriceFocused])
 
   const selectedCategory = propertyCategories.find(c => c.id === values.propertyType)
   const isLayout = isLayoutCategory(selectedCategory?.name)
@@ -144,10 +169,23 @@ export default function Step2LocationPrice({ formik, propertyCategories = [] }: 
               <div className="flex items-center border border-gray-300 rounded-md">
                 <span className="px-3 text-gray-500">₹</span>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   name="price"
-                  value={values.price}
-                  onChange={handleChange}
+                  value={priceDisplay}
+                  onFocus={() => {
+                    setIsPriceFocused(true)
+                    setPriceDisplay(values.price === '' ? '' : String(values.price))
+                  }}
+                  onChange={e => {
+                    const value = e.currentTarget.value.replace(/[^0-9]/g, '')
+                    setPriceDisplay(value)
+                    setFieldValue('price', value === '' ? '' : Number(value))
+                  }}
+                  onBlur={() => {
+                    setIsPriceFocused(false)
+                    setPriceDisplay(formatCompactPrice(values.price))
+                  }}
                   placeholder="Enter price"
                   className="w-full rounded-r-md p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 />
