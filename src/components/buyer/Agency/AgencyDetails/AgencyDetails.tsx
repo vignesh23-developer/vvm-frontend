@@ -919,6 +919,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
 
                             {/* Contact Actions */}
                             <div className="flex items-center gap-2">
+                              {/* Temporarily disabled: Call Agent
                               {isContactRevealed && agent.phone && (
                                 <a
                                   href={`tel:${agent.phone}`}
@@ -927,7 +928,7 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
                                   <Phone size={14} className="text-stone-500" /> Call Agent
                                 </a>
                               )}
-
+                              */}
                               {isContactRevealed && agent.email && (
                                 <a
                                   href={`mailto:${agent.email}`}

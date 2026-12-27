@@ -151,7 +151,9 @@ export default function Footer() {
                     Vaazhga Valamudan Digital Realty,
                   </span>
                   <br />
-                  No D-54/1, SP Arcade, Thillai Nagar,
+                  <span className="whitespace-nowrap">
+                    No D-54/1, SP Arcade, Thillai Nagar,
+                  </span>
                   <br />
                   Tiruchirappalli - 620018.
                 </p>
