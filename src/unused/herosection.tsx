@@ -117,6 +117,11 @@ export default function HeroSection({
       href: 'https://www.instagram.com/vaazhga._.valamudan?igsh=MXA1OGp5cnY5ZHR6YQ==',
     },
     {
+      name: 'YouTube',
+      icon: Youtube,
+      href: 'https://www.youtube.com/@VaazhgaValamudan-TN',
+    },
+    {
       name: 'Facebook',
       icon: Facebook,
       href: 'https://www.facebook.com/share/1Cp5XJwHHC/',
@@ -136,12 +141,6 @@ export default function HeroSection({
       icon: Send,
       href: 'https://t.me/boost/vaazhgavalamudanvvdrs',
     },
-    {
-      name: 'YouTube',
-      icon: Youtube,
-      href: 'https://www.youtube.com/@VaazhgaValamudan-TN',
-    },
-
 
   ]
 
@@ -335,13 +334,18 @@ export default function HeroSection({
   const [showBudget, setShowBudget] = useState(false)
   const [showType, setShowType] = useState(false)
   const [showLocation, setShowLocation] = useState(false)
-  const [budgetRange, setBudgetRange] = useState<[number, number]>([0, 100000000])
+  const budgetMin = 3000
+  const budgetMax = 50000000
+  // Budget Constants
+  const [budgetRange, setBudgetRange] = useState<[number, number]>([
+    budgetMin,
+    budgetMax,
+  ])
 
   // Constants
   const SLIDE_DURATION = 6000
   const TOTAL_SLIDES = slides.length
-  const budgetMin = 0
-  const budgetMax = 100000000
+
   const tabKeys: string[] = ['sale', 'rent', 'lease']
 
   // ============================================
@@ -402,11 +406,34 @@ export default function HeroSection({
   // ============================================
   // HELPER FUNCTIONS
   // ============================================
+  const formatCompactBudget = (value: number): string => {
+    if (value >= 10000000) {
+      return `${Number((value / 10000000).toFixed(2))} CR`
+    }
+
+    if (value >= 100000) {
+      return `${Number((value / 100000).toFixed(2))}L`
+    }
+
+    if (value >= 1000) {
+      return `${Number((value / 1000).toFixed(2))}K`
+    }
+
+    return value.toString()
+  }
+
   const formatBudgetDisplay = (min: number, max: number) => {
-    if (min === budgetMin && max === budgetMax) return t('Hero.HeroMenu.budget')
-    if (min === budgetMin) return t('Hero.HeroMenu.budget_up_to', { value: (max / 100000).toFixed(0) })
-    if (max === budgetMax) return t('Hero.HeroMenu.budget_above', { value: (min / 100000).toFixed(0) })
-    return t('Hero.HeroMenu.budget_range', { min: (min / 100000).toFixed(0), max: (max / 100000).toFixed(0) })
+    if (min === budgetMin && max === budgetMax) return 'Budget'
+
+    if (min === budgetMin) {
+      return `Up to ₹${formatCompactBudget(max)}`
+    }
+
+    if (max === budgetMax) {
+      return `₹${formatCompactBudget(min)}+`
+    }
+
+    return `₹${formatCompactBudget(min)} - ₹${formatCompactBudget(max)}`
   }
 
   const handleSearch = (values: any) => {
@@ -947,41 +974,41 @@ export default function HeroSection({
                       >
                         <div className="space-y-4">
                           <div className="flex justify-between text-xs text-gray-500 font-medium">
-                            <span>
-                              ₹{(budgetRange[0] / 100000).toFixed(0)} {t('Hero.HeroMenu.lakhs')}
-                            </span>
-                            <span>
-                              ₹{(budgetRange[1] / 100000).toFixed(0)} {t('Hero.HeroMenu.lakhs')}
-                            </span>
+                            <span>₹{formatCompactBudget(budgetRange[0])}</span>
+                            <span>₹{formatCompactBudget(budgetRange[1])}</span>
                           </div>
                           <div className="relative h-2">
                             <input
                               type="range"
+                              step={1000}
                               min={budgetMin}
                               max={budgetMax}
                               value={budgetRange[0]}
                               onChange={e => {
                                 const newMin = Number(e.target.value)
+
                                 if (newMin < budgetRange[1]) {
                                   setBudgetRange([newMin, budgetRange[1]])
                                   setFieldValue('budget', `${newMin}-${budgetRange[1]}`)
                                 }
                               }}
-                              className="absolute w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#2a1407]"
+                             className="pointer-events-none absolute w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#2a1407] z-20 [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
                             />
                             <input
                               type="range"
+                              step={1000}
                               min={budgetMin}
                               max={budgetMax}
                               value={budgetRange[1]}
                               onChange={e => {
                                 const newMax = Number(e.target.value)
+
                                 if (newMax > budgetRange[0]) {
                                   setBudgetRange([budgetRange[0], newMax])
                                   setFieldValue('budget', `${budgetRange[0]}-${newMax}`)
                                 }
                               }}
-                              className="absolute w-full h-2 bg-transparent rounded-lg appearance-none cursor-pointer accent-[#2a1407]"
+                            className="pointer-events-none absolute inset-0 w-full h-full bg-transparent appearance-none cursor-pointer accent-[#2a1407] z-30 [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
                             />
                           </div>
                           <div className="flex gap-2 pt-2">

@@ -370,12 +370,12 @@ export default function PropertyVideos() {
                   </div>
 
                   {/* Bottom Content Section */}
-                  <div className="relative p-6 bg-gradient-to-b from-white to-yellow-50/30">
+                  <div className="relative px-6 pt-3 pb-5 bg-gradient-to-b from-white to-yellow-50/30">
                     <motion.h3
                       initial={{ opacity: 0 }}
                       whileInView={{ opacity: 1 }}
                       transition={{ delay: 0.4 }}
-                      className="text-xl font-bold text-[#2a1407] mb-3 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-yellow-600 group-hover:to-amber-600 transition-all duration-300 h-[4.5rem] flex items-center line-clamp-2"
+                      className="text-base font-bold text-black leading-6 line-clamp-2 overflow-hidden mb-4"
                     >
                       {item.title}
                     </motion.h3>

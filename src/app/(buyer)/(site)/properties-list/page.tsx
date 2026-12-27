@@ -158,7 +158,7 @@ const PropertiesListPage = () => {
 
   const trimmedSearch = searchTerm.trim()
 
-  const selectedDistrict = filters.district?.[0] ?? params.district ?? ''
+  const selectedDistrict = filters.district?.[0] ?? ''
 
   const { data: subDistrictResponse, isLoading: isLoadingSubDistricts } = useSWR(
     selectedDistrict
@@ -940,7 +940,7 @@ const PropertiesListPage = () => {
                     }}
                     className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
                   >
-                  ×
+                    ×
                   </button>
                 </span>
               ))}

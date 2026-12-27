@@ -54,8 +54,8 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { label: 'home', href: '/' },
-  { label: 'properties', href: '/properties-list' },
-  { label: 'services', href: '/ads-list' },
+  { label: 'properties_ads', href: '/properties-list' },
+  { label: 'services_ads', href: '/ads-list' },
   { label: 'agents', href: '/agents-list' },
   { label: 'pricing', href: '/pricing' },
   { label: 'about_us', href: '/about' },

@@ -132,7 +132,6 @@ export default function AdsSlider({
           }}
           renderItem={(item: any) => {
             const imageUrl = item.images?.[0]?.url || '/ads-1.jpg'
-
             return (
               <motion.div
                 role="button"
@@ -144,10 +143,11 @@ export default function AdsSlider({
                     handleAdClick(item.id)
                   }
                 }}
-                className="relative w-full overflow-hidden rounded-2xl shadow-lg group aspect-[4/3] cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-500/40"
+                className="w-full overflow-hidden rounded-2xl bg-white shadow-lg group cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-500/40"
                 variants={slideVariants}
               >
-                <div className="relative w-full h-full group overflow-hidden rounded-lg">
+                {/* Advertisement Image */}
+                <div className="relative w-full aspect-[4/3] overflow-hidden">
                   <Image
                     src={imageUrl}
                     alt={item.title || 'Advertisement'}
@@ -155,20 +155,15 @@ export default function AdsSlider({
                     className="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110"
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   />
-
-                  {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300" />
-
-                  {/* Content */}
-                  <div className="absolute bottom-0 left-0 right-0 p-6 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                    <h3 className="text-xl md:text-2xl font-bold text-white mb-2 drop-shadow-md leading-tight">
-                      {item.title}
-                    </h3>
-                    <div className="h-1 w-12 bg-yellow-500 rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
-                  </div>
                 </div>
+
+                {/* Title Below Image */}
+                <h3 className="px-3 py-3 text-sm font-semibold text-gray-900 leading-5 line-clamp-2">
+                  {item.title}
+                </h3>
               </motion.div>
             )
+
           }}
         />
       </div>

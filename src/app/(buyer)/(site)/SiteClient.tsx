@@ -131,11 +131,11 @@ export default function SitePage() {
             >
               <div className="px-4 sm:px-6">
                 <div className="mb-6">
-                  <h2 className="text-2xl font-bold text-[#2a1407]">
-                    Our Popular Services
-                  </h2>
-                  <p className="text-sm text-gray-600 mt-2">
-                    Find trusted professionals for all your property needs.
+                  <h4 className="text-[17px] font-bold text-black whitespace-nowrap">
+                    Our Popular Service Provider
+                  </h4>
+                  <p className="text-[15px] font-normal text-gray-600 mt-2">
+                    Property-related services to help you with your property needs.
                   </p>
                   <Link
                     href="/ads-list"
@@ -165,15 +165,17 @@ export default function SitePage() {
                         <Link
                           key={`${service.name}-${index}`}
                           href="/ads-list"
-                          className="group shrink-0 w-full max-w-[250px] mx-auto bg-white border border-gray-200 rounded-xl p-4 hover:border-yellow-400 hover:shadow-lg transition-all duration-300"
+                          className="group shrink-0 w-full max-w-[250px] mx-auto bg-white border border-gray-200 rounded-xl px-3 py-2 hover:border-yellow-400 hover:shadow-md transition-all duration-300"
                         >
-                          <div className="w-10 h-10 rounded-lg bg-yellow-50 flex items-center justify-center mb-2 group-hover:bg-yellow-100 transition">
-                            <Icon className="w-5 h-5 text-[#8B5E00]" />
-                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 shrink-0 rounded-md bg-yellow-50 flex items-center justify-center group-hover:bg-yellow-100 transition">
+                              <Icon className="w-4 h-4 text-[#8B5E00]" />
+                            </div>
 
-                          <h3 className="text-base font-bold text-[#2a1407]">
-                            {service.name}
-                          </h3>
+                            <h3 className="text-[13px] font-semibold text-[#2a1407] leading-4">
+                              {service.name}
+                            </h3>
+                          </div>
                         </Link>
                       )
                     })}
