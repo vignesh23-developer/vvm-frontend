@@ -696,14 +696,14 @@ export default function HeroSection({
                 {/* Image Slides */}
                 <AnimatePresence mode="wait">
                   <motion.div
-  key={currentSlide}
-  variants={imageVariants}
-  initial="hidden"
-  animate="visible"
-  exit="exit"
-  className="absolute inset-0 cursor-pointer"
-  onClick={() => setIsPaused(prev => !prev)}
->
+                    key={currentSlide}
+                    variants={imageVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    className="absolute inset-0 cursor-pointer"
+                    onClick={() => setIsPaused(prev => !prev)}
+                  >
                     {/* Using img tag for better compatibility */}
                     <Image
                       src={currentSlideData.image}
