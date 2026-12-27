@@ -365,6 +365,7 @@ export default function HeroSection({
 
   // Auto-slide with progress
   useEffect(() => {
+    if (isPaused) return
     const interval = setInterval(() => {
       setProgress(prev => {
         const newProgress = prev + (50 / SLIDE_DURATION) * 100
@@ -379,7 +380,7 @@ export default function HeroSection({
     }, 50)
 
     return () => clearInterval(interval)
-  }, [TOTAL_SLIDES])
+  }, [TOTAL_SLIDES, isPaused])
 
   // Loading state
   useEffect(() => {
@@ -694,7 +695,15 @@ export default function HeroSection({
 
                 {/* Image Slides */}
                 <AnimatePresence mode="wait">
-                  <motion.div key={currentSlide} variants={imageVariants} initial="hidden" animate="visible" exit="exit" className="absolute inset-0">
+                  <motion.div
+  key={currentSlide}
+  variants={imageVariants}
+  initial="hidden"
+  animate="visible"
+  exit="exit"
+  className="absolute inset-0 cursor-pointer"
+  onClick={() => setIsPaused(prev => !prev)}
+>
                     {/* Using img tag for better compatibility */}
                     <Image
                       src={currentSlideData.image}
@@ -932,20 +941,22 @@ export default function HeroSection({
 
                     {showType && (
                       <div className="absolute left-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 z-50 p-2">
-                        {propertyCategories?.map(item => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => {
-                              setFieldValue('type', item.id)
-                              setShowType(false)
-                            }}
-                            className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-50 hover:text-[#2a1407] transition-colors cursor-pointer"
-                          >
-                            <LucideIconRenderer iconName={item.icon} className="w-5 h-5 text-gray-500" />
-                            {item.name}
-                          </button>
-                        ))}
+                        {propertyCategories
+                          ?.filter(item => item.name?.trim().toLowerCase() !== 'manikandan')
+                          .map(item => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setFieldValue('type', item.id)
+                                setShowType(false)
+                              }}
+                              className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-50 hover:text-[#2a1407] transition-colors cursor-pointer"
+                            >
+                              <LucideIconRenderer iconName={item.icon} className="w-5 h-5 text-gray-500" />
+                              {item.name}
+                            </button>
+                          ))}
                       </div>
                     )}
                   </div>
@@ -992,7 +1003,7 @@ export default function HeroSection({
                                   setFieldValue('budget', `${newMin}-${budgetRange[1]}`)
                                 }
                               }}
-                             className="pointer-events-none absolute w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#2a1407] z-20 [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
+                              className="pointer-events-none absolute w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#2a1407] z-20 [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
                             />
                             <input
                               type="range"
@@ -1008,7 +1019,7 @@ export default function HeroSection({
                                   setFieldValue('budget', `${budgetRange[0]}-${newMax}`)
                                 }
                               }}
-                            className="pointer-events-none absolute inset-0 w-full h-full bg-transparent appearance-none cursor-pointer accent-[#2a1407] z-30 [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
+                              className="pointer-events-none absolute inset-0 w-full h-full bg-transparent appearance-none cursor-pointer accent-[#2a1407] z-30 [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
                             />
                           </div>
                           <div className="flex gap-2 pt-2">

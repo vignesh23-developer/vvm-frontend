@@ -12,10 +12,12 @@ const About = () => {
   const t = useTranslations()
 
   const aboutImage = [
-    { src: '/plot1.jpeg', alt: 'Plots', width: 500, height: 500 },
-    { src: '/layout1.jpeg', alt: 'Layout', width: 500, height: 500 },
-    { src: '/house.jpeg', alt: 'House', width: 500, height: 500 },
-    { src: '/agri2.jpeg', alt: 'Agriculture', width: 500, height: 500 },
+    { src: '/house.jpeg', alt: 'House', width: 500, height: 400 },
+    { src: '/plot1.jpeg', alt: 'Plots', width: 500, height: 400 },
+    { src: '/layout1.jpeg', alt: 'Layout', width: 500, height: 400 },
+    { src: '/agri2.jpeg', alt: 'Agriculture', width: 500, height: 400 },
+    { src: '/form_land.png', alt: 'Form', width: 500, height: 400 },
+    { src: '/commericial.jpg', alt: 'Commericial', width: 500, height: 400 },
   ]
 
   const highlightPillars = [
@@ -112,32 +114,28 @@ const About = () => {
             </motion.div>
           ))}
 
-          {/* Center logo medallion */}
-          <motion.div
-            className="pointer-events-none absolute left-1/2 top-1/2 z-10 
-               flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 
-               items-center justify-center rounded-full 
-               bg-[#fdf5eb] 
-               shadow-[0_18px_40px_rgba(46,28,12,0.3)]"
-            initial={{ scale: 0, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-            animate={{
-              boxShadow: [
-                '0 0 16px rgba(46,28,12,0.15)',
-                '0 0 26px rgba(46,28,12,0.28)',
-                '0 0 16px rgba(46,28,12,0.15)',
-              ],
-            }}
-          >
-            <Image
-              src="/image.png?v=20261221"
-              alt="Vaazhga Valamudan"
-              width={250}
-              height={250}
-              className="h-20 w-20 rounded-full object-cover"
-            />
-          </motion.div>
+          {/* Center Logo - First Junction */}
+          {['top-[31%]', 'top-[64%]'].map((position, index) => (
+            <motion.div
+              key={index}
+              className={`pointer-events-none absolute left-1/2 ${position} z-10
+  flex h-16 w-16 -translate-x-1/2 -translate-y-1/2
+  items-center justify-center rounded-full
+  bg-[#fdf5eb]
+  shadow-[0_18px_40px_rgba(46,28,12,0.3)]`}
+              initial={{ scale: 0, opacity: 0 }}
+              whileInView={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.6, delay: index * 0.15, ease: 'easeOut' }}
+            >
+              <Image
+                src="/image.png?v=20261221"
+                alt="Vaazhga Valamudan"
+                width={250}
+                height={250}
+               className="h-16 w-16 rounded-full object-cover"
+              />
+            </motion.div>
+          ))}
         </motion.div>
 
         {/* Right side - Content with Markdown */}
@@ -159,7 +157,7 @@ const About = () => {
 
 
         {/* Gallery Section */}
-       {/* <motion.div
+        {/* <motion.div
           variants={itemVariants}
           className="lg:col-span-2 mt-4 w-full"
         >
