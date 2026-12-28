@@ -330,6 +330,7 @@ export default function Step4FeaturesAmenities({
             </label>
 
             <select
+              required={!!is_mandatory}
               value={selectedOptions[0] ?? ''}
               onChange={e => {
                 markCategoryTouched(feature_category_id)
