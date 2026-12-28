@@ -186,8 +186,8 @@ export default function Step4FeaturesAmenities({
               }}
               onBlur={() => markCategoryTouched(feature_category_id)}
               className={`w-full rounded-l-md border p-2 focus:ring-2 focus:outline-none ${showRequiredError
-                  ? 'border-red-500 focus:ring-red-500'
-                  : 'border-gray-300 focus:ring-blue-500'
+                ? 'border-red-500 focus:ring-red-500'
+                : 'border-gray-300 focus:ring-blue-500'
                 }`}
             />
 
@@ -309,6 +309,64 @@ export default function Step4FeaturesAmenities({
     if (input_type?.includes('single_select') || input_type?.includes('multi_select')) {
       const isMulti = input_type.includes('multi_select')
 
+      // ROAD TYPE - Dropdown
+      const isRoadType =
+        feature_category_name?.trim().toLowerCase() === 'road type'
+
+      if (isRoadType && !isMulti) {
+        const selectedOptions =
+          featureEntries.find(f => f.feature_category_id === feature_category_id)?.option_ids ?? []
+
+        const isTouched =
+          !!feature_category_id && touchedCategoryIds.has(feature_category_id)
+
+        const showRequiredError =
+          !!is_mandatory && isTouched && selectedOptions.length === 0
+
+        return (
+          <div key={feature_category_id} className="mb-4">
+            <label className="block text-sm font-semibold text-gray-700 mb-1">
+              Road Type {is_mandatory && <span className="text-red-500">*</span>}
+            </label>
+
+            <select
+              value={selectedOptions[0] ?? ''}
+              onChange={e => {
+                markCategoryTouched(feature_category_id)
+
+                if (!e.currentTarget.value) {
+                  const filtered = featureEntries.filter(
+                    f => f.feature_category_id !== feature_category_id
+                  )
+                  syncFeatureData(filtered)
+                  return
+                }
+
+                updateFeatureData(feature_category_id, feature_group_id ?? '', {
+                  option_ids: [e.currentTarget.value],
+                  is_mandator: is_mandatory,
+                })
+              }}
+              onBlur={() => markCategoryTouched(feature_category_id)}
+              className="w-full rounded-md border border-gray-300 p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            >
+              <option value="">Select Road Type</option>
+              {options?.map(opt => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.name}
+                </option>
+              ))}
+            </select>
+
+            {showRequiredError && (
+              <p className="mt-1 text-xs text-red-600">
+                Please select Road Type.
+              </p>
+            )}
+          </div>
+        )
+      }
+
       // safely get selected option IDs for this category
       const selectedOptions = featureEntries.find(f => f.feature_category_id === feature_category_id)?.option_ids ?? []
 
@@ -378,6 +436,28 @@ export default function Step4FeaturesAmenities({
     return null
   }
 
+  // DEBUG: Check Plot Details categories
+  console.log(
+    'GROUPED AMENITIES:',
+    groupedAmenities.map(group => ({
+      groupName: group.groupName,
+      groupId: group.groupId,
+      categories: group.categories.map(item => ({
+        name: item.feature_category_name,
+        id: item.feature_category_id,
+        input_type: item.input_type,
+        options: item.options,
+      })),
+    }))
+  )
+
+  console.log(
+  [...document.querySelectorAll('h3')]
+    .find(el => el.textContent.trim() === 'Plot Details')
+    ?.parentElement
+    ?.innerText
+)
+
   // 3️⃣ Render grouped amenities
   return (
     <div className="w-full max-w-4xl mx-auto p-6 bg-white">
@@ -389,7 +469,48 @@ export default function Step4FeaturesAmenities({
       {groupedAmenities.map(group => (
         <div key={group.groupId} className="mb-8">
           <h3 className="text-lg font-semibold mb-4">{group.groupName}</h3>
-          <div className="flex flex-col space-y-4.5">{group.categories.map(renderInputField)}</div>
+          <div className="flex flex-col space-y-4.5">
+
+            {group.categories.map((feature, index) => {
+              const normalizeName = (name?: string) =>
+                name?.trim().toLowerCase().replace(/[^a-z]/g, '')
+
+              const roadWidthIndex = group.categories.findIndex(
+                item => normalizeName(item.feature_category_name) === 'roadwidth'
+              )
+
+              const roadTypeIndex = group.categories.findIndex(
+                item => normalizeName(item.feature_category_name) === 'roadtype'
+              )
+
+              const hasRoadPair =
+                roadWidthIndex !== -1 && roadTypeIndex !== -1
+
+              const firstIndex = Math.min(roadWidthIndex, roadTypeIndex)
+              const secondIndex = Math.max(roadWidthIndex, roadTypeIndex)
+
+              // Render Road Width and Road Type together
+              if (hasRoadPair && index === firstIndex) {
+                return (
+                  <div
+                    key={`road-details-${group.groupId}`}
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"
+                  >
+                    {renderInputField(group.categories[roadWidthIndex])}
+                    {renderInputField(group.categories[roadTypeIndex])}
+                  </div>
+                )
+              }
+
+              // Skip the second field because it is already rendered above
+              if (hasRoadPair && index === secondIndex) {
+                return null
+              }
+
+              // Render all other fields normally
+              return renderInputField(feature)
+            })}
+          </div>
           {group !== groupedAmenities[groupedAmenities.length - 1] && <hr className="my-6 border-t-1 border-[#2a1407] rounded-full" />}
         </div>
       ))}
