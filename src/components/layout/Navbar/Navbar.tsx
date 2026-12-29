@@ -80,7 +80,7 @@ type SimpleNavItem = {
 // MAIN NAVBAR COMPONENT
 // ============================================
 
-export default function Navbar({ logoSrc = '/logo.png', showLoginButton = true, showLanguageSelector = true }: NavbarProps) {
+export default function Navbar({ logoSrc = '/Logo_HD.png', showLoginButton = true, showLanguageSelector = true }: NavbarProps) {
   const t = useTranslations()
   const pathname = usePathname()
   const { logout, user, token, loading: authLoading } = useAuth()
@@ -456,7 +456,7 @@ export default function Navbar({ logoSrc = '/logo.png', showLoginButton = true, 
               <Link
                 href="/properties-registration"
                 onClick={e => handlePublicAuthGatedClick(e, '/properties-registration')}
-                className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-yellow-400 to-yellow-500 text-[#2a1407] font-bold text-sm rounded-lg hover:shadow-lg hover:shadow-yellow-400/30 transition-all"
+                className="hidden sm:flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-yellow-400 to-yellow-500 text-[#2a1407] font-semibold text-xs rounded-lg hover:shadow-md hover:shadow-yellow-400/30 transition-all"
               >
                 <Plus className="w-4 h-4" strokeWidth={2.5} />
                 <span className="hidden md:inline">{ui.postProperty}</span>
