@@ -40,7 +40,17 @@ export default function LocationSearchBox({
   })
 
   const inputRef = useRef<HTMLInputElement>(null)
+  const onSelectLocationRef = useRef(onSelectLocation)
+  const onChangeRef = useRef(onChange)
   const [value, setValue] = useState<string>(valueProp ?? '')
+
+  useEffect(() => {
+    onSelectLocationRef.current = onSelectLocation
+  }, [onSelectLocation])
+
+  useEffect(() => {
+    onChangeRef.current = onChange
+  }, [onChange])
 
   // keep internal input state in sync when parent provides a controlled value (edit mode)
   useEffect(() => {
@@ -50,7 +60,8 @@ export default function LocationSearchBox({
   useEffect(() => {
     if (!isLoaded || !inputRef.current) return
 
-    const autocomplete = new google.maps.places.Autocomplete(inputRef.current, {
+    const inputEl = inputRef.current
+    const autocomplete = new google.maps.places.Autocomplete(inputEl, {
       fields: ['formatted_address', 'geometry', 'address_components'],
       componentRestrictions: { country: ['IN'] },
     })
@@ -91,10 +102,10 @@ export default function LocationSearchBox({
       }
 
       setValue(formattedAddress)
-      if (typeof onChange === 'function') {
-        onChange(formattedAddress)
+      if (typeof onChangeRef.current === 'function') {
+        onChangeRef.current(formattedAddress)
       } else {
-        onSelectLocation(lat, lng, formattedAddress, addressParts)
+        onSelectLocationRef.current(lat, lng, formattedAddress, addressParts)
       }
     }
 
@@ -102,18 +113,18 @@ export default function LocationSearchBox({
 
     return () => {
       try {
-        // remove listener and clear instance listeners to avoid leaks
         if (listener && typeof (listener as any).remove === 'function') {
           ;(listener as any).remove()
         }
         if (autocomplete && (google as any)?.maps?.event?.clearInstanceListeners) {
           ;(google as any).maps.event.clearInstanceListeners(autocomplete)
+          ;(google as any).maps.event.clearInstanceListeners(inputEl)
         }
-      } catch (err) {
+      } catch {
         // ignore cleanup errors
       }
     }
-  }, [isLoaded, onSelectLocation, onChange])
+  }, [isLoaded])
 
   if (loadError) return <p>Error loading Google Maps</p>
   if (!isLoaded) return <p>Loading...</p>

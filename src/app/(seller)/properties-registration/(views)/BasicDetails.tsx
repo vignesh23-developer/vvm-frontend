@@ -37,14 +37,16 @@ export default function Step1BasicDetails({
   const isLayout = isLayoutCategory(selectedCategory?.name)
 
   async function onSelectPropertyHandler(id: string) {
+    setFieldValue('propertyType', id)
+    onPropertyTypeChange?.(id)
+
     const result = await onGetPropertyCategoryFeatureMapping(id)
 
     if (!result?.error) {
-      setFeatureData(result?.data?.mappings)
-      setFieldValue('propertyType', id)
-      onPropertyTypeChange?.(id)
+      setFeatureData(result?.data?.mappings ?? [])
     } else {
-      // console.log('log on onSelectPropertyHandler error case', result?.message)
+      // Allow proceeding even when no feature mappings are configured for the category (e.g. unseeded local DB)
+      setFeatureData([])
     }
   }
 

@@ -1,7 +1,7 @@
 // components/LocationPickerModal.tsx
 'use client'
 
-import { Dispatch, SetStateAction, useEffect, useState } from 'react'
+import { Dispatch, SetStateAction, useCallback, useEffect, useState } from 'react'
 import MapView from '@/components/ui/map/MapView'
 import { X } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -44,7 +44,9 @@ export default function LocationPickerModal({ open, setOpen, initialLat, initial
   }, [open, initialLat, initialLng])
 
   useEffect(() => {
-    // if (!open) return
+    if (!open) return
+
+    let cancelled = false
 
     if (!('geolocation' in navigator)) {
       console.log('Geolocation is not supported by your browser')
@@ -54,11 +56,13 @@ export default function LocationPickerModal({ open, setOpen, initialLat, initial
 
     navigator.geolocation.getCurrentPosition(
       position => {
+        if (cancelled) return
         const { latitude, longitude } = position.coords
         setSelectedLat(latitude)
         setSelectedLng(longitude)
       },
       error => {
+        if (cancelled) return
         console.log('log on get current location:', error)
 
         toast(error.message, {
@@ -72,12 +76,16 @@ export default function LocationPickerModal({ open, setOpen, initialLat, initial
         maximumAge: 0,
       },
     )
-  }, [])
 
-  const handleMapClick = (lat: number, lng: number) => {
+    return () => {
+      cancelled = true
+    }
+  }, [open])
+
+  const handleMapClick = useCallback((lat: number, lng: number) => {
     setSelectedLat(lat)
     setSelectedLng(lng)
-  }
+  }, [])
 
   const handleSave = () => {
     try {
