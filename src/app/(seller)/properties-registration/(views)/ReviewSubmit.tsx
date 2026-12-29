@@ -7,7 +7,6 @@ import { PropertyCreationFormValues } from '../page'
 import { PropertyCategory } from '@/app/(seller)/properties-registration/(dto)/properties_registration_dto'
 import { useAuth } from '@/hooks/AuthContext/AuthContextProvider'
 import { useRouter } from 'next/navigation'
-import PropertyCard from '@/components/buyer/PropertyCard/PropertyCard'
 import usePropertiesDetail from '@/app/(buyer)/(site)/propertyDetails/(hooks)/usePropertiesHook'
 import { appEndpoints } from '@/services/endpoints'
 import { postMethod } from '@/services/service'
@@ -59,6 +58,7 @@ export default function Step6ReviewSubmit({ listingData, onSubmit, formik, prope
   const { propertyDetailsData, propertyDetailsFetchLoader, propertyDetailsRefresh } = usePropertiesDetail({ id: propertyId || globalValue || '' })
 
   const [agreedToTerms, setAgreedToTerms] = useState(false)
+  const [showPropertyDisclaimer, setShowPropertyDisclaimer] = useState(false)
   const router = useRouter()
 
   const handleSubmit = () => {
@@ -159,21 +159,81 @@ export default function Step6ReviewSubmit({ listingData, onSubmit, formik, prope
               type="checkbox"
               checked={agreedToTerms}
               onChange={handleTermsChange}
-              className="w-4 h-4 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 focus:ring-2 mt-0.5"
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 bg-white text-blue-600 focus:ring-2 focus:ring-blue-500"
             />
-            <label htmlFor="terms-checkbox" className="ml-3 text-sm text-gray-700 cursor-pointer">
-              I agree to the terms and conditions
+
+            <label
+              htmlFor="terms-checkbox"
+              className="ml-3 text-sm text-gray-700"
+            >
+              I agree to the{' '}
+              <button
+                type="button"
+                onClick={() => setShowPropertyDisclaimer(true)}
+                className="font-medium text-blue-600 underline hover:text-blue-800"
+              >
+                Terms and Conditions
+              </button>
             </label>
           </div>
         </div>
+
+        {/* Property Disclaimer Popup */}
+        {showPropertyDisclaimer && (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="property-disclaimer-title"
+          >
+            <div className="relative w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
+
+              <button
+                type="button"
+                onClick={() => setShowPropertyDisclaimer(false)}
+                className="absolute right-4 top-4 rounded-full p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                aria-label="Close disclaimer"
+              >
+                ✕
+              </button>
+
+              <h3
+                id="property-disclaimer-title"
+                className="mb-4 text-lg font-bold text-gray-900"
+              >
+                Disclaimer
+              </h3>
+
+              <div className="rounded-lg border border-blue-100 bg-blue-50 p-4">
+                <p className="text-sm leading-7 text-gray-800">
+                  I agree to the terms and conditions and I confirm that I am
+                  using Vaazhga Valamudan solely to showcase this property.
+                  Vaazhga Valamudan has no ownership, involvement, or legal
+                  responsibility concerning this property. I accept full
+                  responsibility for any legal issues or disputes related
+                  to this property.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowPropertyDisclaimer(false)}
+                className="mt-5 w-full rounded-lg bg-[#2a1407] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#641717]"
+              >
+                Close
+              </button>
+
+            </div>
+          </div>
+        )}
 
         <div className="mt-8">
           <button
             onClick={handleSubmit}
             disabled={!agreedToTerms}
             className={`w-full md:w-auto px-8 py-3 rounded-lg font-medium transition-all duration-200 ${agreedToTerms
-                ? 'bg-gradient-to-r from-yellow-500 to-yellow-600  hover:bg-blue-700 text-white cursor-pointer'
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              ? 'bg-gradient-to-r from-yellow-500 to-yellow-600  hover:bg-blue-700 text-white cursor-pointer'
+              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
           >
             Submit Listing

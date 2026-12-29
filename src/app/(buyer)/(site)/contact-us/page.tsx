@@ -13,13 +13,41 @@ export const metadata = generateStaticPageMetadata(
 )
 
 const socialLinks = [
-  { label: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/vaazhga._.valamudan?igsh=MXA1OGp5cnY5ZHR6YQ==' },
-  { label: 'Facebook', icon: Facebook, href: 'https://www.facebook.com/share/1Cp5XJwHHC/' },
-  { label: 'Twitter (𝕏)', icon: Twitter, href: 'https://x.com/VaazhgaValam?t=Iu-WpKa3cvAT-h3BHUBdYg&s=09' },
-  { label: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/vaazhga-valamudan-tn' },
-  { label: 'YouTube', icon: Youtube, href: 'https://www.youtube.com/@VaazhgaValamudan-TN' },
-  { label: 'Telegram', icon: Send, href: 'https://t.me/boost/vaazhgavalamudanvvdrs' },
-  { label: 'WhatsApp', icon: Phone, href: 'https://whatsapp.com/channel/0029VbCK0k41HsppK1avNo01' },
+  {
+    label: 'WhatsApp',
+    icon: Phone,
+    href: 'https://whatsapp.com/channel/0029VbCK0k41HsppK1avNo01',
+  },
+  {
+    label: 'YouTube',
+    icon: Youtube,
+    href: 'https://www.youtube.com/@VaazhgaValamudan-TN',
+  },
+  {
+    label: 'Instagram',
+    icon: Instagram,
+    href: 'https://www.instagram.com/vaazhga._.valamudan?igsh=MXA1OGp5cnY5ZHR6YQ==',
+  },
+  {
+    label: 'Facebook',
+    icon: Facebook,
+    href: 'https://www.facebook.com/share/1Cp5XJwHHC/',
+  },
+  {
+    label: 'Twitter (𝕏)',
+    icon: Twitter,
+    href: 'https://x.com/VaazhgaValam?t=Iu-WpKa3cvAT-h3BHUBdYg&s=09',
+  },
+  {
+    label: 'LinkedIn',
+    icon: Linkedin,
+    href: 'https://www.linkedin.com/in/vaazhga-valamudan-tn',
+  },
+  {
+    label: 'Telegram',
+    icon: Send,
+    href: 'https://t.me/boost/vaazhgavalamudanvvdrs',
+  },
 ]
 
 const contactMethods = [
@@ -32,7 +60,7 @@ const contactMethods = [
   },
   {
     label: 'Phone',
-    value: '+91 86800 89800',
+    value: '+91 86800 89800\n+91 85800 89300',
     href: 'tel:+918680089800',
     helper: 'Mon – Fri · 9am – 6pm IST',
     icon: Phone,
@@ -85,7 +113,7 @@ export default function ContactUs() {
         <div className="mt-12 grid gap-4 sm:grid-cols-3">
           {highlightMetrics.map(metric => (
             <div key={metric.label} className="rounded-2xl border border-white/10 bg-white/5 px-6 py-5 text-center backdrop-blur-lg">
-              <p className="text-3xl font-semibold text-white">{metric.value}</p>
+              <p className="whitespace-pre-line text-3xl font-semibold text-white">{metric.value}</p>
               <p className="text-sm font-semibold uppercase tracking-wide text-amber-300">{metric.label}</p>
               <p className="mt-2 text-xs text-stone-200">{metric.detail}</p>
             </div>

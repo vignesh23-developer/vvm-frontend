@@ -35,6 +35,7 @@ export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
   const [hasAddedMedia, setHasAddedMedia] = useState<boolean>(false)
   const [hasExistingMedia, setHasExistingMedia] = useState<boolean>(false)
   const uploadImagesRef = useRef<UploadImagesRef | null>(null)
+  const [isBusinessAcknowledged, setIsBusinessAcknowledged] = useState(false)
 
   // Allow Admin and Agent to access Ads creation
   useEffect(() => {
@@ -264,6 +265,7 @@ export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
                   onUploadingChange={setIsUploadingImages}
                   onHasMediaChange={setHasAddedMedia}
                   onHasExistingMediaChange={setHasExistingMedia}
+                  onAcknowledgementChange={setIsBusinessAcknowledged}
                   mode={mode}
                   ref={uploadImagesRef}
                 />
@@ -304,12 +306,12 @@ export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
                   <button
                     type="button"
                     onClick={() => {
-                      const shouldUpload = hasAddedMedia || !hasExistingMedia
-                      if (shouldUpload) uploadImagesRef.current?.submit()
-                      else router.push('/ads-list')
+                      uploadImagesRef.current?.submit()
                     }}
-                    disabled={isUploadingImages}
-                    className={`w-full flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-[#2a1407] text-white hover:bg-[#641717] cursor-pointer focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition ${isUploadingImages ? 'opacity-50 cursor-not-allowed' : ''
+                    disabled={isUploadingImages || !isBusinessAcknowledged}
+                    className={`w-full flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-[#2a1407] text-white hover:bg-[#641717] cursor-pointer focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition ${isUploadingImages || !isBusinessAcknowledged
+                      ? 'opacity-50 cursor-not-allowed'
+                      : ''
                       }`}
                   >
                     {isUploadingImages ? 'Uploading...' : hasAddedMedia || !hasExistingMedia ? 'Upload Images' : 'Go to Ads List'}
