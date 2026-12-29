@@ -132,7 +132,7 @@ export default function SitePage() {
               <div className="px-4 sm:px-6">
                 <div className="mb-6">
                   <h4 className="text-[17px] font-bold text-black whitespace-nowrap">
-                    Our Popular Service Provider
+                    Our Popular Service Providers
                   </h4>
                   <p className="text-[15px] font-normal text-gray-600 mt-2">
                     Property-related services to help you with your property needs.

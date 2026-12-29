@@ -13,11 +13,12 @@ const About = () => {
 
   const aboutImage = [
     { src: '/house.jpeg', alt: 'House', width: 500, height: 400 },
-    { src: '/plot1.jpeg', alt: 'Plots', width: 500, height: 400 },
-    { src: '/layout1.jpeg', alt: 'Layout', width: 500, height: 400 },
+    { src: '/plot1.jpeg', alt: 'Layout', width: 500, height: 400 },
+    { src: '/plot (2).jpeg', alt: 'Plot', width: 500, height: 400 },
     { src: '/agri2.jpeg', alt: 'Agriculture', width: 500, height: 400 },
-    { src: '/form_land.png', alt: 'Form', width: 500, height: 400 },
-    { src: '/commericial.jpg', alt: 'Commericial', width: 500, height: 400 },
+    { src: '/commercial.jpeg', alt: 'Commericial', width: 500, height: 400 },
+    { src: '/form.jpeg', alt: 'Form', width: 500, height: 400 },
+    
   ]
 
   const highlightPillars = [
@@ -115,7 +116,7 @@ const About = () => {
           ))}
 
           {/* Center Logo - First Junction */}
-          {['top-[31%]', 'top-[64%]'].map((position, index) => (
+          {['top-[33%]', 'top-[67%]'].map((position, index) => (
             <motion.div
               key={index}
               className={`pointer-events-none absolute left-1/2 ${position} z-10

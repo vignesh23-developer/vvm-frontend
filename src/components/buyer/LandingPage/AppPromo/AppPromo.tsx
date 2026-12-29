@@ -334,21 +334,20 @@ export default function AppPromo() {
                 />
 
                 {/* middle phone-like card (bigger) */}
+                {/* middle phone-like card (bigger) */}
                 <motion.div
                   initial={{ rotateY: 6, scale: 0.98 }}
                   whileHover={{ rotateY: 0, scale: 1.02 }}
                   transition={{ duration: 0.5 }}
                   className="absolute left-6 top-4 w-[340px] h-[220px] lg:w-[380px] lg:h-[240px] rounded-2xl bg-white shadow-2xl border border-yellow-100 overflow-hidden"
                 >
-                  <div className="w-full h-full bg-[linear-gradient(135deg,#fff8eb_0%,#fffefc_60%)] flex items-center justify-center">
-                    {/* placeholder 3D staged room */}
-                    <div className="w-5/6 h-4/5 rounded-lg bg-gradient-to-b from-amber-100 to-white shadow-inner flex items-end p-4">
-                      <div className="w-full">
-                        <div className="h-3 bg-[#2a1407] rounded-md w-2/3 mb-2 opacity-90" />
-                        <div className="h-2 bg-amber-300 rounded-md w-1/3" />
-                      </div>
-                    </div>
-                  </div>
+                  <Image
+                    src="/app-banner.png"
+                    alt="VVM App Banner"
+                    fill
+                    sizes="(min-width: 1450px) 380px, 340px"
+                    className="object-fit pointer-events-none"
+                  />
                 </motion.div>
 
                 {/* front glossy card (phone mockup) - larger */}

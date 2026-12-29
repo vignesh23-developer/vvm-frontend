@@ -112,14 +112,14 @@ export default function HeroSection({
       href: 'https://whatsapp.com/channel/0029VbCK0k41HsppK1avNo01',
     },
     {
-      name: 'Instagram',
-      icon: Instagram,
-      href: 'https://www.instagram.com/vaazhga._.valamudan?igsh=MXA1OGp5cnY5ZHR6YQ==',
-    },
-    {
       name: 'YouTube',
       icon: Youtube,
       href: 'https://www.youtube.com/@VaazhgaValamudan-TN',
+    },
+    {
+      name: 'Instagram',
+      icon: Instagram,
+      href: 'https://www.instagram.com/vaazhga._.valamudan?igsh=MXA1OGp5cnY5ZHR6YQ==',
     },
     {
       name: 'Facebook',
