@@ -270,13 +270,13 @@ export default function AppPromo() {
                   animate={{ opacity: 1, scale: 1 }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => toast(t('AppPromo.openInChrome') || 'Open in Chrome or Edge browser to install the app')}
+                  onClick={() => toast('Our mobile app is coming soon!')}
                   className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-amber-500 to-yellow-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all cursor-pointer"
                 >
                   <Download className="w-6 h-6" />
                   <div className="text-left">
-                    <div className="text-xs opacity-90">{t('AppPromo.installApp') || 'Install App'}</div>
-                    <div className="font-semibold">{t('AppPromo.getApp') || 'Get the App'}</div>
+                    <div className="text-xs opacity-90">Install App</div>
+                    <div className="font-semibold">Coming Soon</div>
                   </div>
                 </motion.button>
               )}
