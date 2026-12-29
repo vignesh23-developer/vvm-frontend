@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useKycStatus } from '@/components/kyc/hooks/useKycStatus'
+import { useKycStatus, isKycVerifiedOrBypassed } from '@/components/kyc/hooks/useKycStatus'
+import { useAuth } from '@/hooks/AuthContext/AuthContextProvider'
 import Image from 'next/image'
 import { Formik, Form } from 'formik'
 import FormikTextField from '@/components/ui/Formik/FormikTextField/FormikTextField'
@@ -59,6 +60,7 @@ const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
   imageVersion,
 }) => {
   const router = useRouter()
+  const { user } = useAuth()
   const [verifyStatus, setVerifyStatus] = useState<'idle' | 'verifying' | 'available' | 'taken' | 'error'>('idle')
   const [verifiedFor, setVerifiedFor] = useState<string | null>(null)
   const [companyId, setCompanyId] = useState<string | null>(null)
@@ -70,15 +72,15 @@ const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
   useEffect(() => {
     if (isKycLoading || kycError) return
 
-    // Block ad creation/edit until KYC is verified
-    if (kycStatus?.isVerified === false) {
+    // Block company profile creation/edit until KYC is verified
+    if (kycStatus && !isKycVerifiedOrBypassed(kycStatus, user)) {
       toast('Please complete KYC verification to create your company profile.', {
         icon: '⚠️',
         style: { borderRadius: '8px', background: '#fff3cd', color: '#856404' },
       })
       router.replace('/kyc-pending')
     }
-  }, [isKycLoading, kycError, kycStatus?.isVerified, router])
+  }, [isKycLoading, kycError, kycStatus, user, router])
 
   // Normalize Formik initial values
   const normalizedInitialValues: CompanyFormValues = {

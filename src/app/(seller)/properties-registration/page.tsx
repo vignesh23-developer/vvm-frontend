@@ -26,7 +26,7 @@ import { appEndpoints } from '@/services/endpoints'
 import Button from '@/components/ui/CustomComponent/Button/Button'
 import { useAuth } from '@/hooks/AuthContext/AuthContextProvider'
 import { useLoginModal } from '@/components/auth/LoginModalProvider'
-import { useKycStatus } from '@/components/kyc/hooks/useKycStatus'
+import { useKycStatus, isKycVerifiedOrBypassed } from '@/components/kyc/hooks/useKycStatus'
 import CustomLoader from '@/components/ui/CustomComponent/Loader/CustomLoader'
 import Step5UploadImages, { UploadImagesRef } from './(views)/UploadImages'
 import AdminPostingAs, { AdminPostingTarget } from './(views)/AdminPostingAs'
@@ -217,14 +217,14 @@ function PropertiesRegistrationPageContent({ searchParams }: { searchParams: Pro
     if (isAdmin || isKycLoading || kycError) return
 
     // Block property creation/edit until KYC is verified (admins can post on behalf)
-    if (kycStatus?.isVerified === false) {
+    if (kycStatus && !isKycVerifiedOrBypassed(kycStatus, user)) {
       toast('Please complete KYC verification to register your properties.', {
         icon: '⚠️',
         style: { borderRadius: '8px', background: '#fff3cd', color: '#856404' },
       })
       router.replace('/kyc-pending')
     }
-  }, [isAdmin, isKycLoading, kycError, kycStatus?.isVerified, router])
+  }, [isAdmin, isKycLoading, kycError, kycStatus, user, router])
 
   const fectchPropertiesById = async (id: string | undefined) => {
     if (id) {

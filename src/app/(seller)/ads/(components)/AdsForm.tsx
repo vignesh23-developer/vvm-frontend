@@ -15,7 +15,7 @@ import StepperComponent from '@/components/ui/CustomComponent/StepperComponent/S
 import AdsImages, { UploadImagesRef } from '../(views)/Images'
 import { onCreateAd, onUpdateAd } from '../(action)/ads_action'
 import { AdsCreationFormValues } from '../page'
-import { useKycStatus } from '@/components/kyc/hooks/useKycStatus'
+import { useKycStatus, isKycVerifiedOrBypassed } from '@/components/kyc/hooks/useKycStatus'
 import { useAuth } from '@/hooks/AuthContext/AuthContextProvider'
 import { getUserRoles, hasRole, Roles } from '@/utils/roles/roles'
 
@@ -86,14 +86,14 @@ export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
     if (isKycLoading || kycError) return
 
     // Block ad creation/edit until KYC is verified
-    if (kycStatus?.isVerified === false) {
+    if (kycStatus && !isKycVerifiedOrBypassed(kycStatus, user)) {
       toast('Please complete KYC verification to create your ads', {
         icon: '⚠️',
         style: { borderRadius: '8px', background: '#fff3cd', color: '#856404' },
       })
       router.replace('/kyc-pending')
     }
-  }, [isKycLoading, kycError, kycStatus?.isVerified, router])
+  }, [isKycLoading, kycError, kycStatus, user, router])
 
   // Handle action state changes
   useEffect(() => {

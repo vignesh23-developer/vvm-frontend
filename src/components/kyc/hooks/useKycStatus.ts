@@ -4,6 +4,7 @@ import { appEndpoints } from '@/services/endpoints'
 
 export interface KYCStatusData {
   isVerified: boolean
+  localKycBypass?: boolean
   verifiedAt?: string | null
   aadhaarMasked?: string | null
   latestAttempt?: {
@@ -11,6 +12,24 @@ export interface KYCStatusData {
     status: string
     createdAt: string
   }
+}
+
+export interface KycUserLike {
+  isKycVerified?: boolean
+  localKycBypass?: boolean
+}
+
+/**
+ * Returns true when KYC is verified or the local development bypass flag is active.
+ */
+export function isKycVerifiedOrBypassed(
+  kycStatus?: Pick<KYCStatusData, 'isVerified' | 'localKycBypass'> | null,
+  user?: KycUserLike | null,
+): boolean {
+  if (user?.isKycVerified === true || user?.localKycBypass === true) {
+    return true
+  }
+  return kycStatus?.isVerified === true || kycStatus?.localKycBypass === true
 }
 
 /**
