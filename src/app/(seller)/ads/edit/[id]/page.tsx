@@ -33,8 +33,6 @@ export default function AdsEditPage() {
           title: ad.title || '',
           description: ad.description || '',
           category_id: ad.category_id || '',
-          price: ad.price || '',
-          price_unit: ad.price_unit || 'USD',
           is_negotiable: ad.is_negotiable || false,
           status: ad.status || 'AVAILABLE',
           is_published: ad.is_published || false,

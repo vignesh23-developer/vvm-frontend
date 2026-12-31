@@ -85,12 +85,6 @@ export default function Step3Contact({ formik }: Step3ContactProps) {
               <span className="font-medium text-gray-900">{values.title || '-'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600">Price:</span>
-              <span className="font-medium text-gray-900">
-                {values.price ? `${values.price_unit} ${values.price}` : '-'}
-              </span>
-            </div>
-            <div className="flex justify-between">
               <span className="text-gray-600">Location:</span>
               <span className="font-medium text-gray-900">
                 {values.city && values.state ? `${values.city}, ${values.state}` : '-'}

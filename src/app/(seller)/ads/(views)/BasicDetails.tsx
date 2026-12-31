@@ -1,6 +1,6 @@
 'use client'
 
-import { FormikProps, Field, ErrorMessage } from 'formik'
+import { FormikProps} from 'formik'
 import { AdsCreationFormValues } from '../page'
 import FormikTextField from '@/components/ui/Formik/FormikTextField/FormikTextField'
 import { useAdsCategories } from '../(hooks)/useAdsCategories'
@@ -13,7 +13,6 @@ export default function Step1BasicDetails({ formik }: Step1BasicDetailsProps) {
   const { values, errors, touched, handleChange, setFieldValue } = formik
   const { categories, isLoading: categoriesLoading } = useAdsCategories()
 
-  const priceUnits = ['INR', 'USD', 'EUR', 'GBP']
   const statusOptions = ['AVAILABLE', 'SOLD', 'PENDING']
 
   return (
@@ -79,41 +78,6 @@ export default function Step1BasicDetails({ formik }: Step1BasicDetailsProps) {
             </select>
           )}
           {touched.category_id && errors.category_id && <p className="text-red-600 text-xs mt-1">{errors.category_id}</p>}
-        </div>
-
-        {/* Price and Price Unit */}
-        <div>
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
-            <div className="sm:col-span-8">
-              <div className="mb-4">
-                <label htmlFor="price" className="block text-sm font-medium mb-1">
-                  Price <span className="text-red-500">*</span>
-                </label>
-                <Field
-                  id="price"
-                  name="price"
-                  type="number"
-                  placeholder="Enter price"
-                  className="w-full h-[42px] px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#2a1407] focus:outline-none"
-                />
-                <ErrorMessage name="price" component="p" className="text-red-500 text-sm mt-1" />
-              </div>
-            </div>
-
-            <div className="sm:col-span-4">
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Price Unit</label>
-              <div className="relative">
-                <input
-                  type="text"
-                  value="INR"
-                  disabled
-                  className="w-full h-[42px] px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-gray-100 text-gray-700 cursor-not-allowed"
-                />
-                <input type="hidden" name="price_unit" value="INR" />
-              </div>
-              {touched.price_unit && errors.price_unit && <p className="text-red-600 text-xs mt-1">{errors.price_unit}</p>}
-            </div>
-          </div>
         </div>
 
         {/* Status */}

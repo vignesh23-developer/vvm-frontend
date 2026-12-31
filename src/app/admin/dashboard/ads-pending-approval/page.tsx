@@ -184,7 +184,6 @@ const AdsPendingApprovalPage = () => {
               {...(ad as any)}
               title={ad.title}
               description={ad.description}
-              price={ad.price}
               property_size={ad.view_count?.toString() || '0'}
               property_size_unit="views"
               status={ad.status}

@@ -3,7 +3,6 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { MapPin, Share2, Heart } from 'lucide-react'
-import { formatPrice } from '@/utils/converter/formatPrice'
 import { AdsListDto } from '@/app/(buyer)/(site)/ads-list/(dto)/AdsListDto'
 
 interface AdsCardProps {
@@ -24,19 +23,7 @@ export default function AdsCard({ ad, onPrimaryAction, onFavorite, onShare }: Ad
     return primaryMedia?.url || primaryImage?.url || firstMedia?.url || firstImage?.url || '/villa.png'
   }
 
-  const resolvePriceLabel = (ad: AdsListDto) => {
-    if (ad.price === undefined || ad.price === null || ad.price === '') return 'Price on request'
-
-    const numericPrice = typeof ad.price === 'string' ? Number(ad.price) : ad.price
-    if (!Number.isNaN(Number(numericPrice))) {
-      return `₹${formatPrice(Math.abs(Number(numericPrice)))}`
-    }
-
-    return ad.price?.toString() ?? 'Price on request'
-  }
-
   const locationLabel = [ad.district, ad.city].filter(Boolean).join(', ') || 'Location not available'
-  const finalPrice = resolvePriceLabel(ad)
   const imageUrl = getImageUrl(ad)
 
   // Handlers to prevent bubbling if clicking specific actions
@@ -97,19 +84,12 @@ export default function AdsCard({ ad, onPrimaryAction, onFavorite, onShare }: Ad
           {locationLabel}
         </p>
 
-        <div className="mt-auto flex items-end justify-between border-t border-gray-100 pt-3">
-          <div>
-            <p className="text-xs uppercase text-gray-400 font-medium">Price</p>
-            <p className="text-lg font-bold text-[#2a1407]">{finalPrice}</p>
+        {ad.is_negotiable && (
+          <div className="mt-auto border-t border-gray-100 pt-3 text-right">
+            <p className="text-[10px] text-gray-400 uppercase font-medium">Negotiable</p>
+            <p className="text-sm font-semibold text-gray-700">Yes</p>
           </div>
-
-          {ad.is_negotiable && (
-            <div className="text-right">
-              <p className="text-[10px] text-gray-400 uppercase font-medium">Negotiable</p>
-              <p className="text-sm font-semibold text-gray-700">Yes</p>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </div>
   )

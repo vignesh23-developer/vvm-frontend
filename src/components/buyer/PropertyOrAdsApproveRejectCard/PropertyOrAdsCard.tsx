@@ -247,6 +247,7 @@ export default function PropertyOrAdsApproveRejectCard(props: PropertiesCardProp
       {/* Right: Price / CTAs */}
       <ActionSection
         price={formatPrice(Number(price))}
+        isPropertyOrAds={isPropertyOrAds}
         approval_status={approval_status}
         property_size={property_size}
         property_size_unit={property_size_unit}
@@ -365,8 +366,6 @@ const InfoSection = ({
         <>
           <PropertyTag icon={<Building2 size={18} />} label={labels.status} value={status} />
 
-          <PropertyTag icon={<BadgeIndianRupee size={18} />} label={labels.price} value={formatPrice(price) ?? 'N/A'} />
-
           <PropertyTag icon={<LandPlot size={18} />} label={labels.district} value={district ?? 'N/A'} />
         </>
       ) : (
@@ -396,6 +395,7 @@ const InfoSection = ({
 
 const ActionSection = ({
   price,
+  isPropertyOrAds,
   approval_status,
   property_size,
   property_size_unit,
@@ -418,42 +418,46 @@ const ActionSection = ({
       approval_status === 'APPROVED')
 
   return (
-  <div className="flex w-full flex-col justify-between bg-gradient-to-b from-[#1F130B] via-[#1A120B] to-[#111111] px-4 py-4 sm:px-5 sm:py-6 lg:w-[250px]">
-    <div className="text-left lg:text-right space-y-1">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-yellow-400/90 font-semibold">
-        {approval_status === 'APPROVED' ? 'Featured Listing' : approval_status.replace(/_/g, ' ')}
-      </p>
-      <h3 className="text-xl font-bold text-white">{'₹ ' + (price ? String(price) : '0')}</h3>
-      <p className="text-xs sm:text-sm text-gray-300">{`${property_size || '--'} ${property_size_unit || ''}`}</p>
-    </div>
-    {propertyPreviewMode ? (
-      <div className="mt-2 mb-24 text-sm text-gray-500">This property is under review.</div>
-    ) : approval_status === 'UNDER_REVIEW' && onlyAdmin ? (
-      <div className="mt-4 flex w-full flex-col gap-3">
-        {buttons.primary && <ActionButton label={buttons.primary} variant="primary" onClick={onPrimaryAction} disabled={primaryDisabled} />}
-        {buttons.secondary && <ActionButton label={buttons.secondary} variant="secondary" onClick={onSecondaryAction} disabled={secondaryDisabled} />}
-        {canEdit && <ActionButton label={buttons.edit} variant="edit" onClick={onEditAction} disabled={editDisabled} />}
-        {buttons.third && <ActionButton label={buttons.third} variant="third" onClick={onThirdAction} disabled={thirdDisabled} />}
-      </div>
-    ) : approval_status === 'APPROVED' ? (
-      <div className="mt-4 flex w-full flex-col gap-3">
-        {canEdit && <ActionButton label={buttons.edit} variant="edit" onClick={onEditAction} disabled={editDisabled} />}
-        {buttons.third && <ActionButton label={buttons.third} variant="third" onClick={onThirdAction} disabled={thirdDisabled} />}
-      </div>
-    ) : canEdit ? (
-      <div className="mt-4 flex w-full flex-col gap-3">
-        <ActionButton label={buttons.edit} variant="edit" onClick={onEditAction} disabled={editDisabled} />
-        {buttons.third && <ActionButton label={buttons.third} variant="third" onClick={onThirdAction} disabled={thirdDisabled} />}
-        <p className="text-center text-xs font-medium italic text-gray-400">
-          This property is {approval_status.replace(/_/g, ' ').toLowerCase()}.
+    <div className="flex w-full flex-col justify-between bg-gradient-to-b from-[#1F130B] via-[#1A120B] to-[#111111] px-4 py-4 sm:px-5 sm:py-6 lg:w-[250px]">
+      <div className="text-left lg:text-right space-y-1">
+        <p className="text-[10px] uppercase tracking-[0.16em] text-yellow-400/90 font-semibold">
+          {approval_status === 'APPROVED' ? 'Featured Listing' : approval_status.replace(/_/g, ' ')}
         </p>
+        {isPropertyOrAds !== 'ads' && (
+          <h3 className="text-xl font-bold text-white">
+            {'₹ ' + (price ? String(price) : '0')}
+          </h3>
+        )}
+        <p className="text-xs sm:text-sm text-gray-300">{`${property_size || '--'} ${property_size_unit || ''}`}</p>
       </div>
-    ) : (
-      <div className="mb-20 text-center text-sm font-medium italic text-gray-500">
-        This property is {approval_status.replace(/_/g, ' ').toLowerCase()}.
-      </div>
-    )}
-  </div>
+      {propertyPreviewMode ? (
+        <div className="mt-2 mb-24 text-sm text-gray-500">This property is under review.</div>
+      ) : approval_status === 'UNDER_REVIEW' && onlyAdmin ? (
+        <div className="mt-4 flex w-full flex-col gap-3">
+          {buttons.primary && <ActionButton label={buttons.primary} variant="primary" onClick={onPrimaryAction} disabled={primaryDisabled} />}
+          {buttons.secondary && <ActionButton label={buttons.secondary} variant="secondary" onClick={onSecondaryAction} disabled={secondaryDisabled} />}
+          {canEdit && <ActionButton label={buttons.edit} variant="edit" onClick={onEditAction} disabled={editDisabled} />}
+          {buttons.third && <ActionButton label={buttons.third} variant="third" onClick={onThirdAction} disabled={thirdDisabled} />}
+        </div>
+      ) : approval_status === 'APPROVED' ? (
+        <div className="mt-4 flex w-full flex-col gap-3">
+          {canEdit && <ActionButton label={buttons.edit} variant="edit" onClick={onEditAction} disabled={editDisabled} />}
+          {buttons.third && <ActionButton label={buttons.third} variant="third" onClick={onThirdAction} disabled={thirdDisabled} />}
+        </div>
+      ) : canEdit ? (
+        <div className="mt-4 flex w-full flex-col gap-3">
+          <ActionButton label={buttons.edit} variant="edit" onClick={onEditAction} disabled={editDisabled} />
+          {buttons.third && <ActionButton label={buttons.third} variant="third" onClick={onThirdAction} disabled={thirdDisabled} />}
+          <p className="text-center text-xs font-medium italic text-gray-400">
+            This property is {approval_status.replace(/_/g, ' ').toLowerCase()}.
+          </p>
+        </div>
+      ) : (
+        <div className="mb-20 text-center text-sm font-medium italic text-gray-500">
+          This property is {approval_status.replace(/_/g, ' ').toLowerCase()}.
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -471,17 +475,16 @@ const ActionButton = ({
   <motion.div whileHover={{ y: -3 }}>
     <Button
       type="button"
-      onClick={disabled ? () => {} : onClick ?? (() => {})}
+      onClick={disabled ? () => { } : onClick ?? (() => { })}
       disabled={disabled}
-      className={`w-full rounded-full py-2 font-medium transition ${
-        disabled
-          ? 'border border-gray-200 bg-gray-100 text-gray-400'
-          : variant === 'primary'
+      className={`w-full rounded-full py-2 font-medium transition ${disabled
+        ? 'border border-gray-200 bg-gray-100 text-gray-400'
+        : variant === 'primary'
           ? 'bg-black text-white hover:bg-gray-800'
           : variant === 'edit'
             ? 'border border-yellow-400/60 bg-yellow-400 text-[#2a1407] hover:bg-yellow-300'
-          : 'border bg-white hover:bg-gray-200'
-      }`}
+            : 'border bg-white hover:bg-gray-200'
+        }`}
     >
       {label}
     </Button>

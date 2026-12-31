@@ -125,8 +125,6 @@ export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
     title: '',
     description: '',
     category_id: '',
-    price: '',
-    price_unit: 'USD',
     is_negotiable: false,
     status: 'AVAILABLE',
     is_published: false,
@@ -159,8 +157,6 @@ export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
       title: Yup.string().trim().required('Title is required'),
       description: Yup.string().trim().required('Description is required'),
       category_id: Yup.string().required('Category is required'),
-      price: Yup.number().typeError('Price must be a number').positive('Price must be greater than zero').required('Price is required'),
-      price_unit: Yup.string().required('Price unit is required'),
     }),
 
     2: Yup.object().shape({

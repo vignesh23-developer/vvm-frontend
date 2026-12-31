@@ -5,7 +5,6 @@ import { appEndpoints } from '@/services/endpoints'
 import { getMethod } from '@/services/service'
 
 interface FilterState {
-  priceRange: [number, number]
   propertyType: string[]
   bedrooms: string[]
   bathrooms: string[]
@@ -15,7 +14,6 @@ interface FilterState {
   status: string[]
   verified: string[]
   featured: string[]
-  priceRangePreset: string[]
   furnishing: string[]
   facing: string[]
   parking: string[]
@@ -93,13 +91,6 @@ export function usePublicAdsSearch<T = any>({ page, limit, filters, searchTerm, 
 
   if (filters.propertyType.length > 0) {
     params.property_type = filters.propertyType.join(',')
-  }
-
-  if (filters.priceRange[0] > 0) {
-    params.price_min = filters.priceRange[0]
-  }
-  if (filters.priceRange[1] && filters.priceRange[1] < 100000000) {
-    params.price_max = filters.priceRange[1]
   }
 
   if (filters.amenities.length > 0) {

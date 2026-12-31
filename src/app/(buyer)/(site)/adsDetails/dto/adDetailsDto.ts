@@ -3,8 +3,6 @@ export interface AdDetailsDto {
   title: string
   description: string
   category_id: string
-  price: string
-  price_unit?: string
   status: string
   approval_status?: string
   address_line: string

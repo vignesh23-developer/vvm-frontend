@@ -36,8 +36,7 @@ import CustomLoader from '@/components/ui/CustomComponent/Loader/CustomLoader'
 import ModalComponent from '@/components/ui/CustomComponent/Modal/ModalComponent'
 import FavoriteButton from '@/components/ui/CustomComponent/FavoriteButton/FavoriteButton'
 import MapView from '@/components/ui/map/MapView'
-import ImageViewer from '@/components/ui/CustomComponent/ImageGallery/ImageGallery'
-import { formatPrice } from '@/utils/converter/formatPrice'
+
 import { useAdDetails } from '@/app/(buyer)/(site)/adsDetails/(hooks)/useAdDetails'
 import { appEndpoints } from '@/services/endpoints'
 import { postMethod, getMethod } from '@/services/service'
@@ -210,10 +209,6 @@ const AdsDetailsPage = () => {
       { label: 'Category', value: adDetails?.category_id ?? '-' },
       { label: 'Status', value: adDetails?.status ?? '-' },
       { label: 'Approval', value: adDetails?.approval_status ?? '-' },
-      {
-        label: 'Price',
-        value: adDetails?.price ? `₹ ${formatPrice(Number(adDetails.price))}` : '-',
-      },
       { label: 'Negotiable', value: adDetails?.is_negotiable ? 'Yes' : 'No' },
       {
         label: 'Created On',
@@ -671,18 +666,6 @@ const AdsDetailsPage = () => {
                     </div>
                   </div>
                 </div>
-
-                {/* Right Section - Price */}
-                <div className="lg:text-right space-y-4">
-                  <motion.div
-                    whileHover={{ scale: 1.02, y: -4 }}
-                    className="bg-gradient-to-br from-yellow-50 to-yellow-100/50 rounded-xl p-6 border border-yellow-200 shadow-sm"
-                  >
-                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Price</p>
-                    <p className="text-3xl md:text-4xl font-bold text-[#2a1407] mb-2">₹ {formatPrice(Number(adDetails.price))}</p>
-                    <p className="text-sm text-gray-600">{adDetails.is_negotiable ? 'Negotiable' : 'Fixed Price'}</p>
-                  </motion.div>
-                </div>
               </div>
             </div>
           </motion.div>
@@ -984,18 +967,6 @@ const AdsDetailsPage = () => {
                         <MapPin size={14} className="text-yellow-600 flex-shrink-0" />
                         {ad.address_line || ad.city || 'Location not available'}
                       </p>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-xs text-gray-500 mb-1">Price</p>
-                          <p className="text-lg font-bold text-[#2a1407]">{ad.price ? `₹${formatPrice(Number(ad.price))}` : 'Price on request'}</p>
-                        </div>
-                        {ad.is_negotiable && (
-                          <div className="text-right">
-                            <p className="text-xs text-gray-500 mb-1">Negotiable</p>
-                            <p className="text-sm font-semibold text-gray-700">Yes</p>
-                          </div>
-                        )}
-                      </div>
                     </div>
                   </motion.div>
                 ))}

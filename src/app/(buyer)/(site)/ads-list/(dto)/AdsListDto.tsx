@@ -11,8 +11,6 @@ export interface AdsListDto {
   title: string
   description?: string | null
   category_id?: string | null
-  price?: string | number | null
-  price_unit?: string | null
   is_negotiable?: boolean
   status?: 'AVAILABLE' | 'SOLD' | 'RESERVED' | string
   approval_status?: 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | string
