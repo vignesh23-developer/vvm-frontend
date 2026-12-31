@@ -1,5 +1,7 @@
 'use client'
 
+import TrialRouteGuard from '@/components/agent/TrialRouteGuard'
+
 import { useCallback, useState, useMemo } from 'react'
 import { useAds } from '@/app/(seller)/ads/(hooks)/useAds'
 import { useKycStatus } from '@/components/kyc/hooks/useKycStatus'
@@ -320,6 +322,10 @@ export default function AdsListPage() {
   }
 
   return (
+    <TrialRouteGuard
+      featureKeys={['my_ads', 'ads_list', 'ad_management', 'ads']}
+      featureLabel="My Ads"
+    >
     <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -442,5 +448,6 @@ export default function AdsListPage() {
         {/* </div> */}
       </div>
     </div>
+    </TrialRouteGuard>
   )
 }

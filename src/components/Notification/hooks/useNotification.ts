@@ -111,11 +111,13 @@ export function useNotification(options: UseNotificationOptions = {}) {
     try {
       const response = await patchMethod<{ success: boolean }>(appEndpoints.markNotificationAsRead(notificationId))
 
-      if (!response.error && response.data?.success) {
+      if (!response.error && (response.data?.success ?? true)) {
         setNotifications(prev =>
           prev.map(notif => (notif.id === notificationId ? { ...notif, is_read: true, read_at: new Date().toISOString() } : notif)),
         )
         setUnreadCount(prev => Math.max(0, prev - 1))
+        window.dispatchEvent(new CustomEvent('notifications-updated'))
+        window.dispatchEvent(new CustomEvent('badges-refresh'))
         return true
       }
       return false

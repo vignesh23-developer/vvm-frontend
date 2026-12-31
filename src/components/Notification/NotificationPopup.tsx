@@ -22,15 +22,25 @@ export default function NotificationPopup({ isOpen, onClose }: NotificationPopup
     initialLimit: 10,
   })
 
-  // Fetch notifications and mark all as read when popup opens
+  // Fetch notifications when popup opens (do NOT auto-mark all as read)
   useEffect(() => {
     if (isOpen) {
       fetchNotifications({ page: 1, limit: 10 })
-      // Automatically mark all unread notifications as read when popup opens
-      markAllAsRead()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]) // Only depend on isOpen, fetchNotifications and markAllAsRead are stable
+  }, [isOpen])
+
+  // Refresh popup list in real time if an SSE notification arrives while open
+  useEffect(() => {
+    if (!isOpen) return
+    const handleUpdated = () => {
+      fetchNotifications({ page: 1, limit: 10 })
+    }
+    window.addEventListener('notifications-updated', handleUpdated)
+    return () => {
+      window.removeEventListener('notifications-updated', handleUpdated)
+    }
+  }, [isOpen, fetchNotifications])
 
   // Get first 10 notifications for popup
   const displayNotifications = notifications.slice(0, 10)
@@ -65,13 +75,20 @@ export default function NotificationPopup({ isOpen, onClose }: NotificationPopup
   return (
     <div className="relative" ref={popupRef}>
       <div
-        className={`absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50 max-h-[600px] flex flex-col ${
+        className={`absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50 max-h-[600px] flex flex-col ${
           isOpen ? 'block' : 'hidden'
         }`}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Notifications</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-lg font-semibold text-gray-900">Notifications</h3>
+            {unreadCount > 0 && (
+              <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700 border border-red-200">
+                {unreadCount} unread
+              </span>
+            )}
+          </div>
           <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-full transition-colors" aria-label="Close notifications">
             <X size={18} className="text-gray-500" />
           </button>
@@ -92,7 +109,12 @@ export default function NotificationPopup({ isOpen, onClose }: NotificationPopup
               <p className="text-gray-500 text-sm">No notifications</p>
             </div>
           ) : (
-            <NotificationList notifications={displayNotifications} loading={false} onMarkAsRead={markAsRead} />
+            <NotificationList
+              notifications={displayNotifications}
+              loading={false}
+              onMarkAsRead={markAsRead}
+              onNavigate={onClose}
+            />
           )}
         </div>
 

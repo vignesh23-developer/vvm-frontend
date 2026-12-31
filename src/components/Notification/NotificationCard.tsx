@@ -1,7 +1,8 @@
 'use client'
 
 import { Check } from 'lucide-react'
-import { Notification } from './types'
+import { useRouter } from 'next/navigation'
+import { Notification, NotificationCategory } from './types'
 import { formatRelativeTime } from '@/utils/date/formatRelativeTime'
 
 interface NotificationCardProps {
@@ -10,6 +11,7 @@ interface NotificationCardProps {
   isSelected?: boolean
   onSelect?: (id: string) => void
   onMarkAsRead?: (id: string) => void
+  onNavigate?: () => void
 }
 
 export default function NotificationCard({
@@ -18,10 +20,39 @@ export default function NotificationCard({
   isSelected = false,
   onSelect,
   onMarkAsRead,
+  onNavigate,
 }: NotificationCardProps) {
+  const router = useRouter()
+
+  const getTargetRoute = (): string | null => {
+    if (notification.action_url && notification.action_url.startsWith('/')) {
+      return notification.action_url
+    }
+
+    const category = String(notification.category || '').toUpperCase()
+    const entityType = String(notification.entity_type || '').toLowerCase()
+
+    if (category === NotificationCategory.ENQUIRY || entityType.includes('enquiry')) {
+      const base = entityType.includes('ad')
+        ? '/admin/dashboard/ads-enquiry'
+        : '/admin/dashboard/property-enquiry'
+      return notification.entity_id
+        ? `${base}?enquiryId=${encodeURIComponent(notification.entity_id)}`
+        : base
+    }
+
+    return null
+  }
+
   const handleClick = () => {
     if (!notification.is_read && onMarkAsRead) {
       onMarkAsRead(notification.id)
+    }
+
+    const targetRoute = getTargetRoute()
+    if (targetRoute) {
+      onNavigate?.()
+      router.push(targetRoute)
     }
   }
 
@@ -100,12 +131,34 @@ export default function NotificationCard({
         >
           {notification.body}
         </p>
+        {(notification.metadata?.propertyTitle ||
+          notification.metadata?.adTitle ||
+          notification.metadata?.buyerName) && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-gray-600">
+            {notification.metadata?.buyerName && (
+              <span className="rounded bg-gray-100 px-1.5 py-0.5 font-medium text-gray-800">
+                {String(notification.metadata.buyerName)}
+              </span>
+            )}
+            {(notification.metadata?.propertyTitle || notification.metadata?.adTitle) && (
+              <span className="truncate font-medium text-[#2a1407]">
+                {String(notification.metadata.propertyTitle || notification.metadata.adTitle)}
+              </span>
+            )}
+          </div>
+        )}
         <div className="flex items-center gap-2 mt-2">
           <span className="text-xs text-gray-500">{formatDate(notification.created_at)}</span>
-          {notification.category && (
+          {(notification.metadata?.enquiryType || notification.entity_type || notification.category) && (
             <>
               <span className="text-xs text-gray-400">•</span>
-              <span className="text-xs text-gray-500 capitalize">{notification.category.toLowerCase()}</span>
+              <span className="text-xs text-gray-500 capitalize">
+                {String(
+                  notification.metadata?.enquiryType ||
+                    notification.entity_type ||
+                    notification.category,
+                ).toLowerCase()}
+              </span>
             </>
           )}
         </div>

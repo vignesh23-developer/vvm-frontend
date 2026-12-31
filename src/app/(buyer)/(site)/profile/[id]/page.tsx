@@ -16,6 +16,7 @@ import toast from 'react-hot-toast'
 import CustomLoader from '@/components/ui/CustomComponent/Loader/CustomLoader'
 import WalletCard from '@/components/buyer/Wallet/WalletCard'
 import { Roles, getUserRoles, hasRole } from '@/utils/roles/roles'
+import AgentAccountDeletionCard from '@/components/agent/AgentAccountDeletionCard'
 import { Building2 } from 'lucide-react'
 import Link from 'next/link'
 
@@ -170,6 +171,9 @@ const ProfilePage = () => {
 
                 {/* Change Password */}
                 <ChangePassword />
+
+                {/* Agent Account Deletion Request (Agents only, not Admins) */}
+                {isAgent && !isAdmin && <AgentAccountDeletionCard />}
               </>
             )}
           </div>

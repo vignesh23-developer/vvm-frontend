@@ -39,9 +39,11 @@ export default function NotificationBadge() {
     }
 
     window.addEventListener('notifications-marked-all-read', handleMarkAllRead)
+    window.addEventListener('notifications-updated', handleMarkAllRead)
 
     return () => {
       window.removeEventListener('notifications-marked-all-read', handleMarkAllRead)
+      window.removeEventListener('notifications-updated', handleMarkAllRead)
     }
   }, [user, fetchUnreadCount])
 

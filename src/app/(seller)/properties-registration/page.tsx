@@ -33,6 +33,7 @@ import AdminPostingAs, { AdminPostingTarget } from './(views)/AdminPostingAs'
 import { getPropertyStepValidationSchema } from './validationSchemas'
 import { findCategoryName, isLayoutCategory } from '@/utils/property/isLayoutCategory'
 import { getUserRoles, hasRole, Roles } from '@/utils/roles/roles'
+import TrialRouteGuard from '@/components/agent/TrialRouteGuard'
 
 const mapFeatureValuesToPayload = (featureValues: any[] | undefined, mappings: FeatureMappingDTO[] | null): FeaturePayloadDTO[] => {
   if (!Array.isArray(featureValues)) {
@@ -929,5 +930,12 @@ export default function PropertiesRegistrationPage({ searchParams }: { searchPar
     return null
   }
 
-  return <PropertiesRegistrationPageContent searchParams={searchParams} />
+  return (
+    <TrialRouteGuard
+      featureKeys={['property_registration', 'properties_registration', 'post_property', 'create_property']}
+      featureLabel="Post Property"
+    >
+      <PropertiesRegistrationPageContent searchParams={searchParams} />
+    </TrialRouteGuard>
+  )
 }

@@ -41,6 +41,7 @@ import { getMethod } from '@/services/service'
 import { Roles, getUserRoles, hasRole } from '@/utils/roles/roles'
 import NotificationPopup from '@/components/Notification/NotificationPopup'
 import { useBadges } from '@/components/Notification/hooks/useBadges'
+import { useAdminDeletionRequests } from '@/app/admin/dashboard/agents/(hooks)/useAdminDeletionRequests'
 
 // ============================================
 // TYPES & CONSTANTS
@@ -120,6 +121,18 @@ export default function Navbar({ logoSrc = '/Logo_HD.png', showLoginButton = tru
   const isAdmin = hasRole(userRoles, [Roles.ADMIN])
   const isAgent = hasRole(userRoles, [Roles.AGENT])
   const isBuyer = hasRole(userRoles, [Roles.BUYER]) && !isAgent && !isAdmin
+
+  const { requests: pendingDeletionRequests, total: pendingDeletionTotal } = useAdminDeletionRequests({
+    page: 1,
+    limit: 1,
+    status: 'PENDING',
+    enabled: Boolean(token && isAdmin),
+  })
+
+  const pendingDeletionCount =
+    pendingDeletionTotal > 0
+      ? pendingDeletionTotal
+      : pendingDeletionRequests.filter(r => String(r.status).toUpperCase() === 'PENDING').length
 
   const navLinks = isBuyer ? NAV_LINKS.filter(link => link.href !== '/pricing') : NAV_LINKS
   const visibleLinks = isTamil ? navLinks.slice(0, 3) : navLinks
@@ -507,9 +520,9 @@ export default function Navbar({ logoSrc = '/Logo_HD.png', showLoginButton = tru
                         }`}
                     >
                       {/* Avatar */}
-                      <div className="w-8 h-8 rounded-lg bg-gray-200 flex items-center justify-center overflow-hidden">
+                      <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
                         {user?.profilePicture ? (
-                          <Image src={user.profilePicture} alt="Profile" width={32} height={32} className="object-cover w-full h-full" />
+                          <Image src={user.profilePicture} alt="Profile" width={32} height={32} className="object-cover w-full h-full rounded-full" />
                         ) : (
                           <span className="text-[#2a1407] font-bold text-xs">{getUserInitials()}</span>
                         )}
@@ -533,9 +546,9 @@ export default function Navbar({ logoSrc = '/Logo_HD.png', showLoginButton = tru
                         <div className="p-4 border-b border-[#e8d5c4]/60">
                           <div className="flex items-center gap-3">
                             {/* Avatar */}
-                            <div className="w-12 h-12 rounded-xl bg-[#f4e1c2] flex items-center justify-center overflow-hidden flex-shrink-0 border border-[#cfae78]/40">
+                            <div className="w-12 h-12 rounded-full bg-[#f4e1c2] flex items-center justify-center overflow-hidden flex-shrink-0 border border-[#cfae78]/40">
                               {user?.profilePicture ? (
-                                <Image src={user.profilePicture} alt="Profile" width={48} height={48} className="object-cover w-full h-full" />
+                                <Image src={user.profilePicture} alt="Profile" width={48} height={48} className="object-cover w-full h-full rounded-full" />
                               ) : (
                                 <span className="text-[#2b1b12] font-bold text-lg">{getUserInitials()}</span>
                               )}
@@ -737,6 +750,14 @@ export default function Navbar({ logoSrc = '/Logo_HD.png', showLoginButton = tru
 
                                   <MenuSection label={ui.users} />
                                   <MenuItem href="/admin/dashboard/users" label={ui.viewAllUsers} onClick={closeMenu} />
+                                  <MenuItem href="/admin/dashboard/agents" label="Agent Management" onClick={closeMenu} />
+                                  <MenuItem
+                                    href="/admin/dashboard/agents?tab=deletion-requests"
+                                    label="Agent Deletion Requests"
+                                    badge={pendingDeletionCount > 0 ? pendingDeletionCount : undefined}
+                                    badgeColor="yellow"
+                                    onClick={closeMenu}
+                                  />
                                   <MenuItem
                                     href="/admin/dashboard/kyc-pending"
                                     label={ui.kycVerification}
@@ -1140,6 +1161,25 @@ export default function Navbar({ logoSrc = '/Logo_HD.png', showLoginButton = tru
                       className="flex items-center gap-2 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-lg text-sm font-medium"
                     >
                       <Users className="w-4 h-4 text-gray-400" /> {ui.viewAllUsers}
+                    </Link>
+                    <Link
+                      href="/admin/dashboard/agents"
+                      onClick={closeMobileMenu}
+                      className="flex items-center gap-2 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-lg text-sm font-medium"
+                    >
+                      <Users className="w-4 h-4 text-gray-400" /> Agent Management
+                    </Link>
+                    <Link
+                      href="/admin/dashboard/agents?tab=deletion-requests"
+                      onClick={closeMobileMenu}
+                      className="flex items-center justify-between px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-lg text-sm font-medium"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Shield className="w-4 h-4 text-gray-400" /> Agent Deletion Requests
+                      </span>
+                      {pendingDeletionCount > 0 && (
+                        <span className="text-[11px] font-bold text-yellow-700">{pendingDeletionCount}</span>
+                      )}
                     </Link>
                     <Link
                       href="/admin/dashboard/kyc-pending"
