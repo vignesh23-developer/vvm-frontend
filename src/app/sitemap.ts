@@ -25,11 +25,15 @@ const STATIC_PAGES = [
   { path: '/exploreByDistricts', changeFrequency: 'weekly' as const, priority: 0.6 },
 ]
 
+const getApiHeaders = (): HeadersInit | undefined =>
+  API_URL && /ngrok/i.test(API_URL) ? { 'ngrok-skip-browser-warning': 'true' } : undefined
+
 // Fetch properties from API
 async function fetchProperties() {
   if (!API_URL) return []
   try {
     const response = await fetch(`${API_URL}/properties?limit=500&status=APPROVED`, {
+      headers: getApiHeaders(),
       next: { revalidate: 3600 },
     })
     if (!response.ok) return []
@@ -45,6 +49,7 @@ async function fetchAds() {
   if (!API_URL) return []
   try {
     const response = await fetch(`${API_URL}/ads?limit=500&status=APPROVED`, {
+      headers: getApiHeaders(),
       next: { revalidate: 3600 },
     })
     if (!response.ok) return []

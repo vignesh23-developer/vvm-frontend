@@ -43,6 +43,8 @@ const promptLoginModal = () => {
   }, 500)
 }
 
+const isNgrokUrl = (url?: string): boolean => Boolean(url && /ngrok/i.test(url))
+
 const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   withCredentials: false,
@@ -59,6 +61,10 @@ axiosInstance.interceptors.request.use(async config => {
 
   if (localStoredToken && !isForgotPasswordRequest) {
     config.headers['Authorization'] = `Bearer ${localStoredToken}`
+  }
+
+  if (isNgrokUrl(config.baseURL) || isNgrokUrl(requestUrl) || isNgrokUrl(process.env.NEXT_PUBLIC_API_URL)) {
+    config.headers['ngrok-skip-browser-warning'] = 'true'
   }
 
   if (config.data instanceof FormData) {

@@ -320,11 +320,16 @@ async function fetchPricingPlans(): Promise<ApiPlan[]> {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || ''
     const url = `${apiUrl}${appEndpoints.getPublicPlans}`
 
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    }
+    if (/ngrok/i.test(url)) {
+      headers['ngrok-skip-browser-warning'] = 'true'
+    }
+
     const response = await fetch(url, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       cache: 'no-store', // Dynamic page - fetch fresh data each time
     })
 

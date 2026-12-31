@@ -81,20 +81,20 @@ export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
   )
 
   // KYC Verification Hook
-  const { kycStatus, loading: isKycLoading, error: kycError, refetch } = useKycStatus()
+  const { isVerified: isKycVerified, loading: isKycLoading, error: kycError } = useKycStatus()
 
   useEffect(() => {
     if (isKycLoading || kycError) return
 
     // Block ad creation/edit until KYC is verified
-    if (kycStatus?.isVerified === false) {
+    if (!isKycVerified) {
       toast('Please complete KYC verification to create your ads', {
         icon: '⚠️',
         style: { borderRadius: '8px', background: '#fff3cd', color: '#856404' },
       })
       router.replace('/kyc-pending')
     }
-  }, [isKycLoading, kycError, kycStatus?.isVerified, router])
+  }, [isKycLoading, kycError, isKycVerified, router])
 
   // Handle action state changes
   useEffect(() => {

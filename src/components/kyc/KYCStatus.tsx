@@ -12,6 +12,9 @@ import { useKycStatus } from './hooks/useKycStatus'
 
 type KycInitiationResponse = {
   success?: boolean
+  localKycBypass?: boolean
+  isVerified?: boolean
+  isKycVerified?: boolean
   verificationId?: string
   verificationUrl?: string
   expiresInSeconds?: number
@@ -68,7 +71,7 @@ function KycLoadingState() {
 }
 
 export default function KYCStatus() {
-  const { kycStatus, loading } = useKycStatus()
+  const { kycStatus, isVerified, loading, refetch } = useKycStatus()
   const [initiating, setInitiating] = useState(false)
 
   const handleInitiateKyc = async (): Promise<void> => {
@@ -92,6 +95,12 @@ export default function KYCStatus() {
       }
 
       const kycData = response?.data as KycInitiationResponse | undefined
+
+      if (kycData?.localKycBypass || kycData?.isVerified || kycData?.isKycVerified) {
+        await refetch()
+        toast.success(kycData?.message || 'KYC verified successfully!')
+        return
+      }
 
       if (
         !kycData?.verificationId ||
@@ -135,8 +144,6 @@ export default function KYCStatus() {
   if (loading) {
     return <KycLoadingState />
   }
-
-  const isVerified = Boolean(kycStatus?.isVerified)
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#e8d5c4] bg-white shadow-sm">

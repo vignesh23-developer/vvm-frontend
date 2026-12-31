@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
-import { postMethod } from '@/services/service'
+import { getMethod, postMethod } from '@/services/service'
 import { appEndpoints } from '@/services/endpoints'
 import { getLocalStorageItem, removeLocalStorageItem } from '@/utils/local_storage/local_storage_handler'
 import toast from 'react-hot-toast'
@@ -16,7 +16,7 @@ export default function KYCCallbackPage() {
   const { openLoginModal } = useLoginModal()
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
   const [message, setMessage] = useState('Processing your KYC verification...');
-  const { user: userData, loading: authLoading, refreshAuth } = useAuth();
+  const { user: userData, loading: authLoading, refreshAuth, setUser } = useAuth();
 
   useEffect(() => {
     const completeKyc = async () => {
@@ -85,8 +85,25 @@ export default function KYCCallbackPage() {
           success: boolean
           message: string
           verificationId: string
+          localKycBypass?: boolean
+          isVerified?: boolean
+          isKycVerified?: boolean
           maskedAadhaar?: string
           verifiedName?: string
+        }
+
+        const profileRes = await getMethod<Record<string, any>>(appEndpoints.getUserProfile)
+        if (!profileRes.error && profileRes.data && typeof profileRes.data === 'object') {
+          await setUser({
+            ...userData,
+            ...profileRes.data,
+          })
+        } else {
+          await setUser({
+            ...userData,
+            isKycVerified: true,
+            ...(kycData?.localKycBypass !== undefined ? { localKycBypass: kycData.localKycBypass } : {}),
+          })
         }
 
         setStatus('success')
@@ -109,7 +126,7 @@ export default function KYCCallbackPage() {
     }
 
     completeKyc()
-  }, [router, searchParams, pathname, userData, authLoading, refreshAuth, openLoginModal])
+  }, [router, searchParams, pathname, userData, authLoading, refreshAuth, setUser, openLoginModal])
 
   const handleRetry = () => {
 

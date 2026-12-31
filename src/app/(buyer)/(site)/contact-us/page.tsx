@@ -5,6 +5,7 @@ import { Instagram, Facebook, Twitter, Linkedin, Send, Mail, Phone, MapPin, Cloc
 import { generateLocalBusinessSchema } from '@/lib/jsonld'
 import Script from 'next/script'
 import { generateStaticPageMetadata } from '@/lib/seo'
+import ContactMetrics from './ContactMetrics'
 
 export const metadata = generateStaticPageMetadata(
   'Contact Us',
@@ -74,12 +75,6 @@ const contactMethods = [
   },
 ]
 
-const highlightMetrics = [
-  { label: 'Cities Served', value: '30+', detail: 'Across Tamil Nadu' },
-  { label: 'Successful Closures', value: '1.2K+', detail: 'Residential & commercial' },
-  { label: 'Average Response', value: '< 12h', detail: 'Dedicated concierge team' },
-]
-
 const officeHours = [
   { label: 'Weekdays', value: '09:00 – 18:00 IST' },
   { label: 'Weekends', value: 'By appointment' },
@@ -110,15 +105,7 @@ export default function ContactUs() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-3">
-          {highlightMetrics.map(metric => (
-            <div key={metric.label} className="rounded-2xl border border-white/10 bg-white/5 px-6 py-5 text-center backdrop-blur-lg">
-              <p className="whitespace-pre-line text-3xl font-semibold text-white">{metric.value}</p>
-              <p className="text-sm font-semibold uppercase tracking-wide text-amber-300">{metric.label}</p>
-              <p className="mt-2 text-xs text-stone-200">{metric.detail}</p>
-            </div>
-          ))}
-        </div>
+        <ContactMetrics />
 
         <div className="mt-12 grid gap-8 lg:grid-cols-2">
           <section className="rounded-[32px] border border-white/10 bg-[linear-gradient(120deg,rgba(255,255,255,0.08),transparent)] p-8 shadow-2xl ring-1 ring-white/5">

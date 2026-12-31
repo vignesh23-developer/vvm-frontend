@@ -16,7 +16,26 @@ export interface AdsCategoryDto {
 }
 
 const page = 1
-const limit = 0
+const limit = 100
+
+function extractCategories(payload: unknown): AdsCategoryDto[] {
+  if (!payload) return []
+  if (Array.isArray(payload)) return payload as AdsCategoryDto[]
+
+  const record = payload as Record<string, unknown>
+  if (Array.isArray(record.data)) return record.data as AdsCategoryDto[]
+  if (record.data && typeof record.data === 'object') {
+    const nested = record.data as Record<string, unknown>
+    if (Array.isArray(nested.data)) return nested.data as AdsCategoryDto[]
+    if (Array.isArray(nested.items)) return nested.items as AdsCategoryDto[]
+    if (Array.isArray(nested.categories)) return nested.categories as AdsCategoryDto[]
+  }
+  if (Array.isArray(record.items)) return record.items as AdsCategoryDto[]
+  if (Array.isArray(record.categories)) return record.categories as AdsCategoryDto[]
+
+  return []
+}
+
 // Custom hook for fetching ads categories
 export function useAdsCategories() {
   const fetcher = async (url: string) => {
@@ -29,7 +48,7 @@ export function useAdsCategories() {
   )
 
   return {
-    categories: data?.data?.data ?? [],
+    categories: extractCategories(data?.data),
     error,
     isLoading,
     mutate,

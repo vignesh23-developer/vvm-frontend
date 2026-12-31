@@ -211,20 +211,20 @@ function PropertiesRegistrationPageContent({ searchParams }: { searchParams: Pro
   const uploadRef = useRef<UploadImagesRef>(null)
 
   // KYC Verification Hook
-  const { kycStatus, loading: isKycLoading, error: kycError, refetch } = useKycStatus()
+  const { isVerified: isKycVerified, loading: isKycLoading, error: kycError } = useKycStatus()
 
   useEffect(() => {
     if (isAdmin || isKycLoading || kycError) return
 
     // Block property creation/edit until KYC is verified (admins can post on behalf)
-    if (kycStatus?.isVerified === false) {
+    if (!isKycVerified) {
       toast('Please complete KYC verification to register your properties.', {
         icon: '⚠️',
         style: { borderRadius: '8px', background: '#fff3cd', color: '#856404' },
       })
       router.replace('/kyc-pending')
     }
-  }, [isAdmin, isKycLoading, kycError, kycStatus?.isVerified, router])
+  }, [isAdmin, isKycLoading, kycError, isKycVerified, router])
 
   const fectchPropertiesById = async (id: string | undefined) => {
     if (id) {
