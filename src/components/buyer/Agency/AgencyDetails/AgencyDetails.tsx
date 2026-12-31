@@ -172,6 +172,16 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
   const [isSharing, setIsSharing] = useState<boolean>(false)
   const [isContactRevealed, setIsContactRevealed] = useState(false)
   const [isContactConfirmOpen, setIsContactConfirmOpen] = useState(false)
+  const [consentShareContact, setConsentShareContact] = useState(false)
+  const [consentPlatformDisclaimer, setConsentPlatformDisclaimer] = useState(false)
+
+  const canAcceptContact = consentShareContact && consentPlatformDisclaimer
+
+  const closeContactConfirmModal = () => {
+    setIsContactConfirmOpen(false)
+    setConsentShareContact(false)
+    setConsentPlatformDisclaimer(false)
+  }
   const [agentIdProperties, setAgentIdProperties] = useState<any>(null)
   const [agencyData, setAgencyData] = useState<AgentCompanyProfile | null>(null)
   const [isFetching, setIsFetching] = useState<boolean>(true)
@@ -1005,10 +1015,10 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setIsContactConfirmOpen(false)}
+            onClick={closeContactConfirmModal}
           >
             <motion.div
-              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+              className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -1022,15 +1032,46 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
                 Contact Agent
               </h3>
 
-              <p className="mt-2 text-sm leading-6 text-stone-600">
-                Do you want to view this agent's contact details?
-                Please confirm to continue.
+              <p className="mt-1.5 text-sm leading-6 text-stone-600">
+                Please review and accept the terms &amp; conditions to view this agent&apos;s contact details.
               </p>
+
+              <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50/80 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-stone-700">
+                  Terms &amp; Conditions
+                </p>
+
+                <div className="mt-3 space-y-3">
+                  <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-stone-700">
+                    <input
+                      type="checkbox"
+                      checked={consentShareContact}
+                      onChange={(e) => setConsentShareContact(e.target.checked)}
+                      className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-stone-300 accent-amber-500"
+                    />
+                    <span>
+                      I consent to share my email address and contact number with the property owner or agent for further communication.
+                    </span>
+                  </label>
+
+                  <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-stone-700">
+                    <input
+                      type="checkbox"
+                      checked={consentPlatformDisclaimer}
+                      onChange={(e) => setConsentPlatformDisclaimer(e.target.checked)}
+                      className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-stone-300 accent-amber-500"
+                    />
+                    <span>
+                      I agree that Vaazhga Valamudan is a property listing platform. Buyers are responsible for independently verifying ownership, documents, and approvals before any transaction.
+                    </span>
+                  </label>
+                </div>
+              </div>
 
               <div className="mt-6 flex justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsContactConfirmOpen(false)}
+                  onClick={closeContactConfirmModal}
                   className="rounded-xl border border-stone-200 px-5 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50"
                 >
                   Cancel
@@ -1038,13 +1079,19 @@ export default function AgencyDetails({ decodedName }: { decodedName: string }) 
 
                 <button
                   type="button"
+                  disabled={!canAcceptContact}
                   onClick={() => {
+                    if (!canAcceptContact) return
                     setIsContactRevealed(true)
-                    setIsContactConfirmOpen(false)
+                    closeContactConfirmModal()
                   }}
-                  className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-amber-600"
+                  className={`rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-all ${
+                    canAcceptContact
+                      ? 'bg-amber-500 hover:bg-amber-600 cursor-pointer'
+                      : 'bg-amber-300 cursor-not-allowed opacity-70'
+                  }`}
                 >
-                  Accept
+                  Accept &amp; View
                 </button>
               </div>
             </motion.div>

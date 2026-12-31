@@ -8,6 +8,7 @@ import { getMethod, postMethod } from '@/services/service'
 import ProfileForm from '../(forms)/ProfileForm'
 import { ProfileValidationSchema } from '../(validation)/ProfileValidation'
 import { useAuth } from '@/hooks/AuthContext/AuthContextProvider'
+import { isKycSatisfied } from '@/components/kyc/hooks/useKycStatus'
 import { useLoginModal } from '@/components/auth/LoginModalProvider'
 import KYCStatus from '@/components/kyc/KYCStatus'
 import { ResponseDTO } from '@/components/dto/response_dto'
@@ -21,7 +22,7 @@ import Link from 'next/link'
 const ProfilePage = () => {
   const { id } = useParams()
   const router = useRouter()
-  const { token, user, loading: authLoading } = useAuth()
+  const { token, user, loading: authLoading, setUser } = useAuth()
   const { openLoginModal } = useLoginModal()
   const guestGateDone = useRef(false)
 
@@ -41,7 +42,7 @@ const ProfilePage = () => {
   const isBuyer = hasRole(userRoles, [Roles.BUYER]) && !isAgent && !isAdmin
 
   // Show KYC only for buyers and unverified agents
-  const showKYC = isBuyer || (isAgent && !user?.isKycVerified)
+  const showKYC = isBuyer || (isAgent && !isKycSatisfied(null, user))
 
   useEffect(() => {
     if (token) {
@@ -73,12 +74,24 @@ const ProfilePage = () => {
 
       setImageUrl(profilePicture || null)
       setInitialValues({ firstName, lastName, email, phoneNumber })
+
+      if (
+        !response?.error &&
+        payload &&
+        typeof payload === 'object' &&
+        (payload.isKycVerified !== user?.isKycVerified || payload.localKycBypass !== user?.localKycBypass)
+      ) {
+        await setUser({
+          ...(user ?? {}),
+          ...payload,
+        })
+      }
     } catch (error) {
       console.error('Failed to fetch user profile:', error)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [setUser, user])
 
   useEffect(() => {
     if (!token) return

@@ -68,8 +68,8 @@ export default function Step1BasicDetails({ formik }: Step1BasicDetailsProps) {
               className="mt-2 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#2a1407] focus:outline-none"
             >
               <option value="">Select a category</option>
-              {(categories ?? [])
-                .filter((category: any) => Boolean(category?.isActive))
+              {[...(categories ?? [])]
+                .filter((category: any) => (category?.isActive ?? category?.is_active ?? true) !== false)
                 .sort((a: any, b: any) => (a?.sortOrder ?? 0) - (b?.sortOrder ?? 0))
                 .map((category: any) => (
                   <option key={category.id} value={category.id}>

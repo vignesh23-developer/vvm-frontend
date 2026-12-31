@@ -64,13 +64,18 @@ export class SSEService {
       this.abortController = new AbortController()
 
       // Fetch with SSE headers
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'text/event-stream',
+        'Cache-Control': 'no-cache',
+      }
+      if (/ngrok/i.test(url)) {
+        headers['ngrok-skip-browser-warning'] = 'true'
+      }
+
       const response = await fetch(url, {
         method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'text/event-stream',
-          'Cache-Control': 'no-cache',
-        },
+        headers,
         signal: this.abortController.signal,
       })
 
@@ -309,7 +314,7 @@ export class SSEService {
     }
 
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-      console.error('SSE: Max reconnection attempts reached')
+      console.warn('SSE: Max reconnection attempts reached')
       // Only notify subscribers if they still exist
       if (this.subscribers.size > 0) {
         this.notifySubscribers('error', {
