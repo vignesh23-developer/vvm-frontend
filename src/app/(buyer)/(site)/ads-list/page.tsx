@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from 'react'
 import useSWR from 'swr'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
@@ -303,7 +304,7 @@ function AdsListPageContent() {
       }
 
       toast.success('Favorite updated')
-          } catch (err) {
+    } catch (err) {
       console.error('Failed to toggle favorite for ad', err)
       toast.error('Unable to update favorite right now')
     }
@@ -377,20 +378,12 @@ function AdsListPageContent() {
                 <div className="hidden md:block w-px bg-gray-200 my-2"></div>
 
                 {/* Filter Button */}
-                <button
-                  onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                  className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${isFiltersOpen ? 'bg-[#2a1407] text-white shadow-md' : 'bg-yellow-50 text-[#2a1407] hover:bg-yellow-100'
-                    } cursor-pointer`}
+                <Link
+                  href="/ads"
+                  className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold bg-yellow-400 text-[#2a1407] hover:bg-yellow-500 transition-all duration-200 whitespace-nowrap"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path
-                      fillRule="evenodd"
-                      d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <span>{t('PropertiesList.filters')}</span>
-                </button>
+                  Add Ads
+                </Link>
               </div>
 
               {/* Autocomplete Suggestions */}
@@ -434,85 +427,6 @@ function AdsListPageContent() {
           {/* Properties / Agencies List */}
           <div className="flex-1 min-w-0">
             {/* Active Filters Display */}
-            <div className="mb-5 flex flex-wrap items-center gap-2 p-4 bg-white/90 border border-yellow-200 rounded-2xl shadow-sm">
-              <span className="text-xs sm:text-sm font-semibold text-gray-700 uppercase tracking-wide">{t('AdsList.active_filters')}</span>
-              {filters.location.map(loc => (
-                <span
-                  key={loc}
-                  className="px-3 py-1 bg-yellow-500/90 text-[#2a1407] rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm"
-                >
-                  {loc}
-                  <button
-                    onClick={() => {
-                      setFilters(prev => ({ ...prev, location: prev.location.filter(l => l !== loc) }))
-                    }}
-                    className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-              {filters.listingType.map(type => (
-                <span
-                  key={type}
-                  className="px-3 py-1 bg-yellow-500/90 text-[#2a1407] rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm"
-                >
-                  {type}
-                  <button
-                    onClick={() => {
-                      setFilters(prev => ({ ...prev, listingType: prev.listingType.filter(t => t !== type) }))
-                    }}
-                    className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-              {filters.verified.map(ver => (
-                <span
-                  key={ver}
-                  className="px-3 py-1 bg-yellow-500/90 text-[#2a1407] rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm"
-                >
-                  {ver}
-                  <button
-                    onClick={() => {
-                      setFilters(prev => ({ ...prev, verified: prev.verified.filter(v => v !== ver) }))
-                    }}
-                    className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-              {filters.priceRangePreset.map(preset => (
-                <span
-                  key={preset}
-                  className="px-3 py-1 bg-yellow-500/90 text-[#2a1407] rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm"
-                >
-                  {preset}
-                  <button
-                    onClick={() => {
-                      setFilters(prev => ({ ...prev, priceRangePreset: prev.priceRangePreset.filter(p => p !== preset) }))
-                    }}
-                    className="ml-1 hover:bg-yellow-600 rounded-full p-0.5 cursor-pointer"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-              <div className="ml-auto flex items-center gap-2">
-                <span className="hidden sm:inline text-xs text-gray-500">
-                  {totalResults} {t('AdsList.results_found')}
-                </span>
-                <button
-                  onClick={handleClearFilters}
-                  className="px-3 py-1 text-xs sm:text-sm font-semibold text-yellow-800 hover:text-yellow-900 underline underline-offset-4 cursor-pointer"
-                >
-                  {t('AdsList.clear_all')}
-                </button>
-              </div>
-            </div>
-
             {isLoadingList ? (
               <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${isFiltersOpen ? 'xl:grid-cols-3' : 'xl:grid-cols-4'} gap-6`}>
                 {Array.from({ length: limit }).map((_, index) => (

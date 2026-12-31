@@ -453,20 +453,13 @@ export default function Navbar({ logoSrc = '/Logo_HD.png', showLoginButton = tru
               )}
 
               {/* Post Property + Add Ads */}
-              <div className="hidden sm:flex w-[100px] h-[50px] shrink-0 flex-col items-center justify-center self-center gap-1">
+              <div className="hidden sm:flex w-[100px] h-[70px] shrink-0 flex-col items-center justify-center self-center gap-1">
                 <Link
                   href="/properties-registration"
                   onClick={e => handlePublicAuthGatedClick(e, '/properties-registration')}
-                  className="flex h-6 w-full items-center justify-center rounded-lg border border-yellow-300/70 bg-gradient-to-b from-yellow-200 via-yellow-400 to-yellow-500 px-2 text-[10px] font-semibold leading-tight text-[#2a1407] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_2px_5px_rgba(234,179,8,0.3)] transition-all hover:brightness-105"
+                  className="flex h-6 w-full items-center justify-center rounded-lg border border-yellow-300/70 bg-gradient-to-b from-yellow-200 via-yellow-400 to-yellow-500 px-2 text-[12px] font-semibold leading-tight text-[#2a1407] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_2px_5px_rgba(234,179,8,0.3)] transition-all hover:brightness-105"
                 >
                   {ui.postProperty}
-                </Link>
-
-                <Link
-                  href="/ads"
-                  className="flex h-5.5 w-full items-center justify-center rounded-lg border border-yellow-300/70 bg-gradient-to-b from-yellow-200 via-yellow-400 to-yellow-500 px-2 text-[10px] font-semibold leading-tight text-[#2a1407] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_2px_5px_rgba(234,179,8,0.3)] transition-all hover:brightness-105"
-                >
-                  Add Ads
                 </Link>
               </div>
 

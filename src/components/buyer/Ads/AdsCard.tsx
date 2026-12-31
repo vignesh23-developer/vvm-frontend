@@ -83,13 +83,6 @@ export default function AdsCard({ ad, onPrimaryAction, onFavorite, onShare }: Ad
           <MapPin size={14} className="flex-shrink-0 text-yellow-600" />
           {locationLabel}
         </p>
-
-        {ad.is_negotiable && (
-          <div className="mt-auto border-t border-gray-100 pt-3 text-right">
-            <p className="text-[10px] text-gray-400 uppercase font-medium">Negotiable</p>
-            <p className="text-sm font-semibold text-gray-700">Yes</p>
-          </div>
-        )}
       </div>
     </div>
   )
