@@ -10,6 +10,7 @@ interface NotificationListProps {
   selectedIds?: string[]
   onSelect?: (id: string) => void
   onMarkAsRead?: (id: string) => void
+  onNavigate?: () => void
   emptyMessage?: string
 }
 
@@ -20,6 +21,7 @@ export default function NotificationList({
   selectedIds = [],
   onSelect,
   onMarkAsRead,
+  onNavigate,
   emptyMessage = 'No notifications found',
 }: NotificationListProps) {
   if (loading) {
@@ -46,12 +48,13 @@ export default function NotificationList({
     <div className="space-y-2">
       {notifications.map((notification, index) => (
         <NotificationCard
-          key={index}
+          key={notification.id || index}
           notification={notification}
           showCheckbox={showCheckboxes}
           isSelected={selectedIds.includes(notification.id)}
           onSelect={onSelect}
           onMarkAsRead={onMarkAsRead}
+          onNavigate={onNavigate}
         />
       ))}
     </div>

@@ -173,6 +173,8 @@ export const appEndpoints = {
   createEnquiry: '/user-interactions/enquiries',
   getPropertyEnquiry: '/user-interactions/enquiries',
   getAdEnquiry: '/user-interactions/enquiries',
+  markEnquiryAsRead: (id: string | number) => `/user-interactions/enquiries/${id}/read`,
+  updateEnquiryStatus: (id: string | number) => `/user-interactions/enquiries/${id}/status`,
 
   // agent company profile
   createCompanyProfile: '/agent-company-profiles',
@@ -252,6 +254,19 @@ export const appEndpoints = {
   getNewsletterAnalytics: '/newsletters/analytics',
 
   getBadges: '/notifications/badges',
+
+  // Agent Account Deletion Requests
+  submitAgentDeletionRequest: '/agent/account/deletion-request',
+  getAgentDeletionRequests: '/agent/account/deletion-request',
+  getAgentTrialStatus: '/agent/trial-status',
+
+  // Admin Agent Management & Deletion Requests
+  getAdminAgents: '/admin/agents',
+  deactivateAdminAgent: (id: string) => `/admin/agents/${id}/deactivate`,
+  activateAdminAgent: (id: string) => `/admin/agents/${id}/activate`,
+  getAdminAgentDeletionRequests: '/admin/agents/deletion-requests',
+  approveAdminAgentDeletionRequest: (requestId: string) => `/admin/agents/deletion-requests/${requestId}/approve`,
+  rejectAdminAgentDeletionRequest: (requestId: string) => `/admin/agents/deletion-requests/${requestId}/reject`,
 }
 
 export const testAppEndpoints = {

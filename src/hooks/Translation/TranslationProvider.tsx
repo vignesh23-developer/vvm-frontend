@@ -32,23 +32,33 @@ export const useTranslationContext = () => {
   return ctx
 }
 
+const normalizeLocale = (value: unknown): 'ta' | 'en' =>
+  value === 'ta' ? 'ta' : 'en'
+
 export default function TranslationProvider({
   children,
+  initialLocale = 'en',
 }: {
   children: ReactNode
+  initialLocale?: 'ta' | 'en'
 }) {
-  const [locale, setLocaleState] = useState<'ta' | 'en'>('ta')
+  const [locale, setLocaleState] = useState<'ta' | 'en'>(normalizeLocale(initialLocale))
   const [isClient, setIsClient] = useState(false)
 
   useEffect(() => {
-    const savedLocale = (localStorage.getItem('locale') as 'ta' | 'en') || 'ta'
-    setLocaleState(savedLocale)
+    const savedRaw = localStorage.getItem('locale')
+    const resolved = savedRaw === 'ta' || savedRaw === 'en' ? savedRaw : normalizeLocale(initialLocale)
+    setLocaleState(resolved)
+    document.documentElement.lang = resolved
     setIsClient(true)
-  }, [])
+  }, [initialLocale])
 
   const setLocale = (newLocale: 'ta' | 'en') => {
-    setLocaleState(newLocale)
-    localStorage.setItem('locale', newLocale)
+    const next = normalizeLocale(newLocale)
+    setLocaleState(next)
+    localStorage.setItem('locale', next)
+    document.cookie = `locale=${next}; path=/; max-age=31536000; SameSite=Lax`
+    document.documentElement.lang = next
   }
 
   const value = useMemo(() => ({ locale, setLocale }), [locale])

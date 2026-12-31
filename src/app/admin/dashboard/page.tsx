@@ -2,7 +2,10 @@
 
 import React from 'react'
 import { useRouter } from 'next/navigation'
-import { Users, FileText, Home, ChartBar, Eye, Wallet, BadgeCheck, Tag, HatGlasses } from 'lucide-react'
+import { Users, FileText, Home, ChartBar, Eye, Wallet, BadgeCheck, Tag, HatGlasses, Plus, RefreshCw, ArrowRight, Settings, MessageSquare, Lock, ShieldCheck } from 'lucide-react'
+import FeatureGate from '@/components/dashboard/FeatureGate'
+import TrialStatusBanner from '@/components/agent/TrialStatusBanner'
+import { useAgentTrialStatus } from '@/hooks/CustomHooks/useAgentTrialStatus'
 import { useDashboardHook } from './(hooks)/useDashboardHook'
 import {
   ResponsiveContainer,
@@ -19,6 +22,8 @@ import {
   CartesianGrid,
 } from 'recharts'
 import { useAuth } from '@/hooks/AuthContext/AuthContextProvider'
+import { getMethod } from '@/services/service'
+import { appEndpoints } from '@/services/endpoints'
 import formatName from '@/utils/converter/formatName'
 import Link from 'next/link'
 import Button from '@/components/ui/CustomComponent/Button/Button'
@@ -149,7 +154,9 @@ function DashboardPageSkeleton() {
 }
 
 export default function AdminDashboardPage() {
-  const { user } = useAuth()
+  const { user, setUser } = useAuth()
+  const [fetchedProfilePicture, setFetchedProfilePicture] = React.useState<string>('')
+  const [avatarLoadFailed, setAvatarLoadFailed] = React.useState(false)
   const router = useRouter()
   const { dashboardData, error, isLoading, handleRefresh } = useDashboardHook()
   const { activeSubscription } = useUserSubscription()
@@ -337,6 +344,14 @@ export default function AdminDashboardPage() {
   const buyer = payload?.buyer
   const admin = payload?.admin
 
+  const {
+    trialData,
+    isLoading: trialLoading,
+    isFeatureRestricted,
+  } = useAgentTrialStatus(role === 'AGENT', agent)
+
+  const TRIAL_LOCK_MESSAGE = 'Your 15-day free trial has expired. This feature is currently locked.'
+
   // Wallet — commented out for now; keep for when wallet tab is re-enabled
   // const walletSummary = role === 'AGENT' ? agent?.wallet : role === 'BUYER' ? buyer?.wallet : undefined
   const subscriptionSummary = role === 'AGENT' ? agent?.subscription : undefined
@@ -455,10 +470,28 @@ export default function AdminDashboardPage() {
   const stats =
     role === 'AGENT'
       ? [
-          { label: 'Total Properties', value: agent?.propertyStats?.total ?? 0, Icon: FileText },
-          { label: 'Total Ads', value: agent?.adStats?.total ?? 0, Icon: Home },
-          { label: 'Total Enquiries', value: agent?.enquiryStats?.total ?? 0, Icon: Users },
-          { label: 'Total Views', value: agent?.engagementStats?.totalViews ?? 0, Icon: Eye },
+          {
+            label: 'Total Properties',
+            value: agent?.propertyStats?.total ?? 0,
+            Icon: FileText,
+            href: '/properties/list',
+            locked: isFeatureRestricted(['my_properties', 'properties_list', 'property_management', 'properties']),
+          },
+          {
+            label: 'Total Ads',
+            value: agent?.adStats?.total ?? 0,
+            Icon: Home,
+            href: '/ads/list',
+            locked: isFeatureRestricted(['my_ads', 'ads_list', 'ad_management', 'ads']),
+          },
+          {
+            label: 'Total Enquiries',
+            value: agent?.enquiryStats?.total ?? 0,
+            Icon: Users,
+            href: '/admin/dashboard/property-enquiry',
+            locked: isFeatureRestricted(['property_enquiries', 'enquiries', 'leads']),
+          },
+          { label: 'Total Views', value: agent?.engagementStats?.totalViews ?? 0, Icon: Eye, locked: false },
         ]
       : role === 'BUYER'
       ? [
@@ -717,24 +750,257 @@ export default function AdminDashboardPage() {
         ]
       : []
 
+  const userProfileImage =
+    (typeof user?.profilePicture === 'string' && user.profilePicture.trim()) ||
+    (typeof user?.avatarUrl === 'string' && user.avatarUrl.trim()) ||
+    (typeof user?.profileImage === 'string' && user.profileImage.trim()) ||
+    ''
+
+  const agentProfileImage = !avatarLoadFailed ? userProfileImage || fetchedProfilePicture : ''
+
+  React.useEffect(() => {
+    let active = true
+    if (role !== 'AGENT' || userProfileImage) return
+
+    getMethod<Record<string, any>>(appEndpoints.getUserProfile)
+      .then(res => {
+        if (!active || res.error || !res.data) return
+        const pic =
+          (typeof res.data.profilePicture === 'string' && res.data.profilePicture.trim()) ||
+          (typeof res.data.avatarUrl === 'string' && res.data.avatarUrl.trim()) ||
+          (typeof res.data.profileImage === 'string' && res.data.profileImage.trim()) ||
+          ''
+        if (pic) {
+          setFetchedProfilePicture(pic)
+          setAvatarLoadFailed(false)
+          if (user) {
+            void setUser({ ...user, profilePicture: pic })
+          }
+        }
+      })
+      .catch(() => {
+        // Ignore profile image fetch error; fallback to initials
+      })
+
+    return () => {
+      active = false
+    }
+  }, [role, setUser, user, userProfileImage])
+
+  const agentInitials = `${String(user?.firstName || '')
+    .trim()
+    .charAt(0)}${String(user?.lastName || '')
+    .trim()
+    .charAt(0)}`.toUpperCase() || 'AG'
+
   const shouldShowPageSkeleton = isLoading && !payload && !error
 
   if (shouldShowPageSkeleton) return <DashboardPageSkeleton />
 
   return (
     <div className={`${dashboardPageClass} -m-5`}>
-      <header className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="space-y-1 lg:col-span-2">
-          <h1 className="text-xl font-extrabold text-[#2a1407] sm:text-2xl">{title}</h1>
-          <p className="text-sm text-gray-600">Overview of system activity and recent events</p>
-          <Link href="/admin/dashboard/newsletters">
-            <button type="button" className="mt-2 text-sm font-medium text-[#2a1407] hover:underline">
-              NewsLetters
+      <header className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+        <div className="flex flex-col justify-between rounded-2xl border border-yellow-200 bg-gradient-to-br from-white via-white to-yellow-50/40 p-5 shadow-sm lg:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {role === 'AGENT' && (
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-yellow-300 bg-yellow-100 shadow-sm">
+                  {agentProfileImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={agentProfileImage}
+                      alt={title}
+                      onError={() => setAvatarLoadFailed(true)}
+                      className="h-full w-full rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center rounded-full text-lg font-extrabold text-[#2a1407]">
+                      {agentInitials}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl font-extrabold text-[#2a1407] sm:text-2xl">{title}</h1>
+                  {role === 'AGENT' && (
+                    <span className="inline-flex items-center rounded-full border border-yellow-300 bg-yellow-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#2a1407]">
+                      Agent
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-sm text-gray-600">
+                  {role === 'AGENT'
+                    ? 'Manage your properties, ads, and buyer enquiries in one place'
+                    : 'Overview of system activity and recent events'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={isLoading}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-yellow-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#2a1407] shadow-sm transition hover:bg-yellow-50 disabled:opacity-60"
+            >
+              <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
+              <span>{isLoading ? 'Refreshing...' : 'Refresh'}</span>
             </button>
-          </Link>
+          </div>
+
+          {role === 'ADMIN' && (
+            <Link href="/admin/dashboard/newsletters" className="mt-3 inline-block">
+              <button type="button" className="text-sm font-medium text-[#2a1407] hover:underline">
+                NewsLetters
+              </button>
+            </Link>
+          )}
+
+          {role === 'AGENT' && (
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="rounded-xl border border-yellow-200/80 bg-yellow-50/50 px-3.5 py-2.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">KYC Status</p>
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-[#2a1407]">
+                  <ShieldCheck size={14} className="text-yellow-700" />
+                  {user?.isKycVerified ? 'Verified' : 'Pending'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-yellow-200/80 bg-yellow-50/50 px-3.5 py-2.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Wallet Balance</p>
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-[#2a1407]">
+                  <Wallet size={14} className="text-yellow-700" />
+                  ₹{(agent?.wallet?.balance ?? 0).toLocaleString()}
+                </p>
+              </div>
+              <div className="col-span-2 rounded-xl border border-yellow-200/80 bg-yellow-50/50 px-3.5 py-2.5 sm:col-span-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">New Enquiries (7d)</p>
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-[#2a1407]">
+                  <MessageSquare size={14} className="text-yellow-700" />
+                  {(agent?.enquiryStats?.newLast7Days ?? 0).toLocaleString()}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {role === 'AGENT' && (
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-yellow-100 pt-4">
+              {isFeatureRestricted(['property_registration', 'properties_registration', 'post_property', 'create_property']) ? (
+                <button
+                  type="button"
+                  disabled
+                  title={TRIAL_LOCK_MESSAGE}
+                  className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-500 opacity-70"
+                >
+                  <Lock size={13} />
+                  Post Property
+                </button>
+              ) : (
+                <Link
+                  href="/properties-registration"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#2a1407] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#3e200c]"
+                >
+                  <Plus size={14} />
+                  Post Property
+                </Link>
+              )}
+
+              {isFeatureRestricted(['ads_creation', 'create_ad', 'add_ad', 'service_ads']) ? (
+                <button
+                  type="button"
+                  disabled
+                  title={TRIAL_LOCK_MESSAGE}
+                  className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-500 opacity-70"
+                >
+                  <Lock size={13} />
+                  Add Service Ad
+                </button>
+              ) : (
+                <Link
+                  href="/ads"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-yellow-300 bg-yellow-100 px-3.5 py-2 text-xs font-semibold text-[#2a1407] shadow-sm transition hover:bg-yellow-200/70"
+                >
+                  <Plus size={14} />
+                  Add Service Ad
+                </Link>
+              )}
+
+              {isFeatureRestricted(['my_properties', 'properties_list', 'property_management']) ? (
+                <button
+                  type="button"
+                  disabled
+                  title={TRIAL_LOCK_MESSAGE}
+                  className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-500 opacity-70"
+                >
+                  <Lock size={13} />
+                  My Properties
+                </button>
+              ) : (
+                <Link
+                  href="/properties/list"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-yellow-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#2a1407] transition hover:bg-yellow-50"
+                >
+                  <Home size={14} />
+                  My Properties
+                </Link>
+              )}
+
+              {isFeatureRestricted(['my_ads', 'ads_list', 'ad_management']) ? (
+                <button
+                  type="button"
+                  disabled
+                  title={TRIAL_LOCK_MESSAGE}
+                  className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-500 opacity-70"
+                >
+                  <Lock size={13} />
+                  My Ads
+                </button>
+              ) : (
+                <Link
+                  href="/ads/list"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-yellow-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#2a1407] transition hover:bg-yellow-50"
+                >
+                  <Tag size={14} />
+                  My Ads
+                </Link>
+              )}
+
+              {isFeatureRestricted(['property_enquiries', 'enquiries', 'leads']) ? (
+                <button
+                  type="button"
+                  disabled
+                  title={TRIAL_LOCK_MESSAGE}
+                  className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-500 opacity-70"
+                >
+                  <Lock size={13} />
+                  Property Enquiries
+                </button>
+              ) : (
+                <Link
+                  href="/admin/dashboard/property-enquiry"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-yellow-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#2a1407] transition hover:bg-yellow-50"
+                >
+                  <MessageSquare size={14} />
+                  Property Enquiries
+                </Link>
+              )}
+
+              {user?.id && (
+                <Link
+                  href={`/profile/${user.id}`}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-yellow-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#2a1407] transition hover:bg-yellow-50"
+                >
+                  <Settings size={14} />
+                  Account Settings
+                </Link>
+              )}
+            </div>
+          )}
         </div>
         {(role === 'AGENT' || role === 'ADMIN') && <PlanUsageWidget subscription={activeSubscription} />}
       </header>
+
+      {role === 'AGENT' && <TrialStatusBanner trialData={trialData} isLoading={trialLoading} />}
 
         {isLoading && payload ? (
           <div className="rounded-2xl border border-yellow-200 bg-white p-4 text-sm text-gray-700">Refreshing dashboard…</div>
@@ -750,13 +1016,287 @@ export default function AdminDashboardPage() {
         )}
 
         <section className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
-          {stats.map(s => (
-            <DashboardStatCard key={s.label} label={s.label} value={s.value} />
-          ))}
+          {stats.map(s => {
+            const href = 'href' in s ? (s as { href?: string }).href : undefined
+            const locked = 'locked' in s ? Boolean((s as { locked?: boolean }).locked) : false
+            const Icon = s.Icon
+
+            const cardContent =
+              role === 'AGENT' ? (
+                <div className="flex items-center justify-between rounded-xl border border-yellow-200 bg-gradient-to-br from-white to-yellow-50/40 p-4 shadow-sm transition hover:border-yellow-300 sm:p-5">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{s.label}</p>
+                    <h2 className="mt-1 text-2xl font-extrabold text-[#2a1407] sm:text-3xl">
+                      {typeof s.value === 'number' ? s.value.toLocaleString() : s.value}
+                    </h2>
+                    {href && !locked && (
+                      <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-yellow-800">
+                        View details <ArrowRight size={11} />
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-yellow-200 bg-yellow-100 text-[#2a1407]">
+                    <Icon size={20} />
+                  </div>
+                </div>
+              ) : (
+                <DashboardStatCard label={s.label} value={s.value} Icon={s.Icon} />
+              )
+
+            if (locked) {
+              return (
+                <FeatureGate
+                  key={s.label}
+                  locked
+                  title="Locked"
+                  description={TRIAL_LOCK_MESSAGE}
+                  showUpgradeButton={false}
+                >
+                  {cardContent}
+                </FeatureGate>
+              )
+            }
+            return href ? (
+              <Link key={s.label} href={href} className="block rounded-xl transition hover:-translate-y-0.5 hover:shadow-md">
+                {cardContent}
+              </Link>
+            ) : (
+              <div key={s.label}>{cardContent}</div>
+            )
+          })}
         </section>
 
+        {role === 'AGENT' ? (
+          <>
+            <section className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
+              {/* LEFT COLUMN: Recent Enquiries + Engagement Metrics */}
+              <div className="flex flex-col gap-6 lg:col-span-2">
+                <FeatureGate
+                  locked={isFeatureRestricted(['recent_enquiries', 'enquiries', 'leads'])}
+                  title="Recent Enquiries Locked"
+                  description={TRIAL_LOCK_MESSAGE}
+                  showUpgradeButton={false}
+                >
+                  <DashboardPanel variant="chart">
+                    <DashboardPanelHeader
+                      title="Recent Enquiries"
+                      icon={MessageSquare}
+                      action={
+                        <Link
+                          href="/admin/dashboard/property-enquiry"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#2a1407] hover:underline"
+                        >
+                          View All <ArrowRight size={13} />
+                        </Link>
+                      }
+                    />
+
+                    {recentItems.length === 0 ? (
+                      <DashboardEmptyState>No recent enquiries yet.</DashboardEmptyState>
+                    ) : (
+                      <ul className="mt-2 divide-y divide-yellow-100 rounded-xl border border-yellow-200 bg-white/70">
+                        {recentItems.map(item => (
+                          <li key={item.id}>
+                            <Link
+                              href="/admin/dashboard/property-enquiry"
+                              className="flex items-center justify-between gap-3 px-3.5 py-3 transition hover:bg-yellow-50"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-yellow-200 bg-yellow-100 text-xs font-bold text-[#2a1407]">
+                                  {(item.title || 'E').trim().charAt(0).toUpperCase()}
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-semibold text-[#2a1407]">{item.title}</p>
+                                  <p className="mt-0.5 truncate text-xs text-gray-600">{item.meta}</p>
+                                </div>
+                              </div>
+                              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#2a1407]">
+                                View <ArrowRight size={12} />
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </DashboardPanel>
+                </FeatureGate>
+
+                <FeatureGate
+                  locked={isFeatureRestricted(['engagement_metrics', 'analytics'])}
+                  title="Engagement Metrics Locked"
+                  description={TRIAL_LOCK_MESSAGE}
+                  showUpgradeButton={false}
+                  className="flex-1"
+                >
+                  <DashboardPanel variant="chart" className="h-full">
+                    <DashboardPanelHeader title="Engagement Metrics" />
+                    {engagementMetrics.length === 0 ? (
+                      <DashboardEmptyState>No metrics available.</DashboardEmptyState>
+                    ) : (
+                      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {engagementMetrics.map(metric => (
+                          <DashboardMetricTile key={metric.label} label={metric.label} value={metric.value} />
+                        ))}
+                      </div>
+                    )}
+                  </DashboardPanel>
+                </FeatureGate>
+              </div>
+
+              {/* RIGHT COLUMN: Properties & Ads Status (Full height alongside both left panels) */}
+              <aside className="flex flex-col gap-6 lg:min-h-full">
+                <DashboardPanel variant="chart" className="flex flex-1 flex-col">
+                  <DashboardPanelHeader
+                    title="Properties & Ads Status"
+                    icon={propertyAdSelection === 'PROPERTIES' ? Home : Tag}
+                  />
+                  <div className="mt-4 space-y-3">
+                    <DashboardSegmentedControl
+                      value={propertyAdSelection}
+                      onChange={setPropertyAdSelection}
+                      options={[
+                        { value: 'PROPERTIES', label: 'Properties' },
+                        { value: 'ADS', label: 'Ads' },
+                      ]}
+                    />
+                    {!isSidebarExpanded ? (
+                      <DashboardSegmentedControl
+                        value={statusMetricSelection}
+                        onChange={setStatusMetricSelection}
+                        options={[
+                          { value: 'APPROVAL', label: 'Approval' },
+                          { value: 'STATUS', label: 'Status', disabled: !hasByStatusSupport },
+                        ]}
+                      />
+                    ) : null}
+                  </div>
+
+                  {isSidebarExpanded ? (
+                    <div className="mt-4 flex flex-1 flex-col gap-6">
+                      <div>
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Approval</p>
+                        {approvalStatusTiles.length === 0 ? (
+                          <DashboardEmptyState>No approval data available.</DashboardEmptyState>
+                        ) : (
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                            {approvalStatusTiles.map(tile => (
+                              <div
+                                key={tile.label}
+                                className="flex min-h-[5.5rem] flex-col justify-center rounded-xl border border-yellow-100 bg-white/70 p-4"
+                              >
+                                <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">{tile.label}</div>
+                                <div className="mt-2 text-2xl font-bold text-[#2a1407] sm:text-3xl">
+                                  {typeof tile.value === 'number' ? tile.value.toLocaleString() : tile.value}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {hasByStatusSupport && byStatusTiles.length > 0 ? (
+                        <div className="flex flex-1 flex-col">
+                          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Status</p>
+                          <div
+                            className={
+                              'grid flex-1 gap-3 ' +
+                              (byStatusTiles.length === 4 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3')
+                            }
+                          >
+                            {byStatusTiles.map(tile => (
+                              <div
+                                key={tile.label}
+                                className="flex min-h-[5.5rem] flex-col justify-center rounded-xl border border-yellow-100 bg-white/70 p-4"
+                              >
+                                <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">{tile.label}</div>
+                                <div className="mt-2 text-2xl font-bold text-[#2a1407] sm:text-3xl">
+                                  {typeof tile.value === 'number' ? tile.value.toLocaleString() : tile.value}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : propertyAdsStatusTiles.length === 0 ? (
+                    <DashboardEmptyState>No data available.</DashboardEmptyState>
+                  ) : (
+                    <div className={'mt-4 grid gap-3 ' + (propertyAdsStatusTiles.length === 4 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3')}>
+                      {propertyAdsStatusTiles.map(tile => (
+                        <DashboardMetricTile key={tile.label} label={tile.label} value={tile.value} />
+                      ))}
+                    </div>
+                  )}
+                </DashboardPanel>
+
+                {showSubscriptionPanel ? (
+                  <DashboardPanel variant="chart">
+                    <DashboardPanelHeader title="Subscription" icon={BadgeCheck} />
+                    {financeTiles.length === 0 ? (
+                      <DashboardEmptyState>No subscription data available.</DashboardEmptyState>
+                    ) : (
+                      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {financeTiles.map(tile => (
+                          <DashboardMetricTile key={tile.label} label={tile.label} value={tile.value} />
+                        ))}
+                      </div>
+                    )}
+                  </DashboardPanel>
+                ) : null}
+              </aside>
+            </section>
+
+            {/* BOTTOM SECTION: Activity Feed (Full Width) */}
+            <FeatureGate
+              locked={isFeatureRestricted(['activity_feed', 'analytics', 'dashboard_analytics'])}
+              title="Activity Feed Locked"
+              description={TRIAL_LOCK_MESSAGE}
+              showUpgradeButton={false}
+            >
+              <DashboardPanel className="w-full overflow-x-auto">
+                <DashboardPanelHeader title="Activity Feed" subtitle="Last 7 days" className="mb-4" />
+
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  {graphStats.map(stat => (
+                    <DashboardMetricTile key={stat.name} label={stat.name} value={stat.value} />
+                  ))}
+                </div>
+
+                <DashboardChartFrame>
+                  <div className="h-full text-[#2a1407]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <ReBarChart data={agentBarData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#b45309" stopOpacity={1} />
+                            <stop offset="100%" stopColor="#2a1407" stopOpacity={0.8} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#6b7280' }} dy={10} />
+                        <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#6b7280' }} />
+                        <Tooltip
+                          contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}
+                          cursor={{ fill: '#f3f4f6' }}
+                        />
+                        <Bar dataKey="value" fill="url(#barGradient)" radius={[6, 6, 0, 0]} barSize={40} />
+                      </ReBarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </DashboardChartFrame>
+              </DashboardPanel>
+            </FeatureGate>
+          </>
+        ) : (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
-          <DashboardPanel className="lg:col-span-2 overflow-x-auto">
+          <FeatureGate
+            locked={role === 'AGENT' && isFeatureRestricted(['activity_feed', 'analytics', 'dashboard_analytics'])}
+            title="Activity Feed Locked"
+            description={TRIAL_LOCK_MESSAGE}
+            showUpgradeButton={false}
+            className="lg:col-span-2"
+          >
+          <DashboardPanel className="h-full overflow-x-auto">
             <DashboardPanelHeader title="Activity Feed" subtitle="Last 7 days" className="mb-4" />
 
             <div className={'mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 ' + (role === 'ADMIN' ? 'xl:grid-cols-4' : 'lg:grid-cols-3')}>
@@ -845,6 +1385,7 @@ export default function AdminDashboardPage() {
               )}
             </DashboardChartFrame>
           </DashboardPanel>
+          </FeatureGate>
 
           <aside className={isSidebarExpanded ? 'flex flex-col lg:min-h-full' : 'space-y-4 sm:space-y-6'}>
             {role === 'AGENT' || role === 'ADMIN' ? (
@@ -982,6 +1523,7 @@ export default function AdminDashboardPage() {
             ) : null}
           </aside>
         </section>
+        )}
 
         {role === 'ADMIN' ? (
           <section className="grid grid-cols-1 gap-4 sm:gap-6 text-sm text-gray-600 lg:grid-cols-3">
@@ -1078,6 +1620,7 @@ export default function AdminDashboardPage() {
           </DashboardPanel>
         ) : null}
 
+        {role !== 'AGENT' && (
         <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
           <DashboardPanel variant="chart">
             {role === 'ADMIN' ? (
@@ -1132,41 +1675,94 @@ export default function AdminDashboardPage() {
               </>
             ) : (
               <>
-                <h3 className="text-lg font-semibold text-[#2a1407]">
-                  {role === 'AGENT' ? 'Recent Enquiries' : role === 'BUYER' ? 'Recent Summary' : 'Recent Items'}
-                </h3>
+                {role === 'AGENT' ? (
+                  <>
+                    <DashboardPanelHeader
+                      title="Recent Enquiries"
+                      icon={MessageSquare}
+                      action={
+                        <Link
+                          href="/admin/dashboard/property-enquiry"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#2a1407] hover:underline"
+                        >
+                          View All <ArrowRight size={13} />
+                        </Link>
+                      }
+                    />
 
-                {recentItems.length === 0 ? (
-                  <div className="mt-4 text-sm text-gray-600">No recent activity.</div>
+                    {recentItems.length === 0 ? (
+                      <DashboardEmptyState>No recent enquiries yet.</DashboardEmptyState>
+                    ) : (
+                      <ul className="mt-2 divide-y divide-yellow-100 rounded-xl border border-yellow-200 bg-white/70">
+                        {recentItems.map(item => (
+                          <li key={item.id}>
+                            <Link
+                              href="/admin/dashboard/property-enquiry"
+                              className="flex items-center justify-between gap-3 px-3.5 py-3 transition hover:bg-yellow-50"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-yellow-200 bg-yellow-100 text-xs font-bold text-[#2a1407]">
+                                  {(item.title || 'E').trim().charAt(0).toUpperCase()}
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-semibold text-[#2a1407]">{item.title}</p>
+                                  <p className="mt-0.5 truncate text-xs text-gray-600">{item.meta}</p>
+                                </div>
+                              </div>
+                              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#2a1407]">
+                                View <ArrowRight size={12} />
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
                 ) : (
-                  <ul className="mt-4 space-y-3">
-                    {recentItems.map(item => (
-                      <li key={item.id} className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-yellow-50">
-                        <div>
-                          <p className="text-sm font-medium text-[#2a1407]">{item.title}</p>
-                          <p className="mt-1 text-xs text-gray-600">{item.meta}</p>
-                        </div>
-                        {/* <div className="text-xs text-yellow-700">View</div> */}
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    <h3 className="text-lg font-semibold text-[#2a1407]">
+                      {role === 'BUYER' ? 'Recent Summary' : 'Recent Items'}
+                    </h3>
+
+                    {recentItems.length === 0 ? (
+                      <div className="mt-4 text-sm text-gray-600">No recent activity.</div>
+                    ) : (
+                      <ul className="mt-4 space-y-3">
+                        {recentItems.map(item => (
+                          <li key={item.id} className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-yellow-50">
+                            <div>
+                              <p className="text-sm font-medium text-[#2a1407]">{item.title}</p>
+                              <p className="mt-1 text-xs text-gray-600">{item.meta}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
                 )}
               </>
             )}
           </DashboardPanel>
           {role === 'AGENT' && (
-            <DashboardPanel variant="chart">
-              <DashboardPanelHeader title="Engagement Metrics" />
-              {engagementMetrics.length === 0 ? (
-                <DashboardEmptyState>No metrics available.</DashboardEmptyState>
-              ) : (
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {engagementMetrics.map(metric => (
-                    <DashboardMetricTile key={metric.label} label={metric.label} value={metric.value} />
-                  ))}
-                </div>
-              )}
-            </DashboardPanel>
+            <FeatureGate
+              locked={isFeatureRestricted(['engagement_metrics', 'analytics'])}
+              title="Engagement Metrics Locked"
+              description={TRIAL_LOCK_MESSAGE}
+              showUpgradeButton={false}
+            >
+              <DashboardPanel variant="chart" className="h-full">
+                <DashboardPanelHeader title="Engagement Metrics" />
+                {engagementMetrics.length === 0 ? (
+                  <DashboardEmptyState>No metrics available.</DashboardEmptyState>
+                ) : (
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {engagementMetrics.map(metric => (
+                      <DashboardMetricTile key={metric.label} label={metric.label} value={metric.value} />
+                    ))}
+                  </div>
+                )}
+              </DashboardPanel>
+            </FeatureGate>
           )}
 
           {role === 'ADMIN' && (
@@ -1210,6 +1806,7 @@ export default function AdminDashboardPage() {
             </DashboardPanel>
           )}
         </section>
+        )}
         {role === 'AGENT' ? (
           <DashboardPanel variant="chart">
             <DashboardPanelHeader

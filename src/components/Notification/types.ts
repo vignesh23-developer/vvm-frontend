@@ -28,6 +28,7 @@ export interface Notification {
   entity_type?: string
   entity_id?: string
   action_url?: string
+  metadata?: Record<string, any>
   icon?: string
   image_url?: string
   is_read: boolean

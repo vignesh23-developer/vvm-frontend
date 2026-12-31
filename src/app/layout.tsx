@@ -137,14 +137,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const initialUser = safeJsonParse<Record<string, unknown> | null>(userCookie, null)
   const parsedToken = safeJsonParse<string | null>(tokenCookie, tokenCookie)
   const initialToken = typeof parsedToken === 'string' && parsedToken.trim().length > 0 ? parsedToken : null
+  const localeCookie = cookieStore.get('locale')?.value
+  const initialLocale: 'ta' | 'en' = localeCookie === 'ta' ? 'ta' : 'en'
 
   // Generate structured data schemas
   const organizationSchema = generateOrganizationSchema()
   const webSiteSchema = generateWebSiteSchema()
 
   return (
-    <html lang="ta" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang={initialLocale} translate="no" className={`${geistSans.variable} ${geistMono.variable}`}>
       <head>
+        <meta name="google" content="notranslate" />
         <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
 
         {/* Add these for iOS PWA support */}
@@ -173,7 +176,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       >
         <AuthProvider initialUser={initialUser} initialToken={initialToken}>
           <GlobalProvider>
-            <TranslationProvider>
+            <TranslationProvider initialLocale={initialLocale}>
               <AuthShell>
                 <LoaderController />
                 <ConnectivityNotifier />

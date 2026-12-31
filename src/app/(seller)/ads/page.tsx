@@ -1,6 +1,7 @@
 'use client'
 
 import AdsForm from './(components)/AdsForm'
+import TrialRouteGuard from '@/components/agent/TrialRouteGuard'
 
 // Form values interface (exported for reuse)
 export interface AdsCreationFormValues {
@@ -32,5 +33,12 @@ export interface AdsCreationFormValues {
 }
 
 export default function AdsCreationPage() {
-  return <AdsForm mode="create" />
+  return (
+    <TrialRouteGuard
+      featureKeys={['ads_creation', 'create_ad', 'add_ad', 'service_ads']}
+      featureLabel="Add Service Ad"
+    >
+      <AdsForm mode="create" />
+    </TrialRouteGuard>
+  )
 }

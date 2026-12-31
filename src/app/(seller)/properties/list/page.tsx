@@ -1,5 +1,7 @@
 'use client'
 
+import TrialRouteGuard from '@/components/agent/TrialRouteGuard'
+
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useProperties } from '@/app/(seller)/properties/(hooks)/useProperties'
 import { PropertiesDto } from '@/app/(seller)/properties/dto/PropertiesDto'
@@ -277,6 +279,10 @@ export default function PropertiesPage() {
   }
 
   return (
+    <TrialRouteGuard
+      featureKeys={['my_properties', 'properties_list', 'property_management', 'properties']}
+      featureLabel="My Properties"
+    >
     <div className="p-6 space-y-6 bg-gradient-to-br from-yellow-50 via-white to-yellow-50 min-h-screen">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -381,5 +387,6 @@ export default function PropertiesPage() {
         propertyRefresh={mutateProperties}
       />
     </div>
+    </TrialRouteGuard>
   )
 }

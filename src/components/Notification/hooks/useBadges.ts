@@ -113,6 +113,8 @@ export function useBadges(options: UseBadgesOptions = {}) {
   // FETCH ON MOUNT (only once per session)
   // ============================================
 
+  const userId = user?.id ?? null
+
   useEffect(() => {
     if (user && token && enableFetch && !hasFetchedRef.current) {
       hasFetchedRef.current = true
@@ -124,7 +126,7 @@ export function useBadges(options: UseBadgesOptions = {}) {
       setBadges(null)
       hasFetchedRef.current = false
     }
-  }, [user, token, enableFetch, fetchBadges])
+  }, [user, userId, token, enableFetch, fetchBadges])
 
   // ============================================
   // SSE SUBSCRIPTION FOR REAL-TIME UPDATES
@@ -235,12 +237,24 @@ export function useBadges(options: UseBadgesOptions = {}) {
     }
 
     // Listen for badge updates from useNotification or other sources
+    const handleRefreshBadges = () => {
+      if (user && token && enableFetch) {
+        fetchBadges()
+      }
+    }
+
     window.addEventListener('badge-update', handleBadgeUpdate as EventListener)
+    window.addEventListener('badges-refresh', handleRefreshBadges)
+    window.addEventListener('notifications-updated', handleRefreshBadges)
+    window.addEventListener('notifications-marked-all-read', handleRefreshBadges)
 
     return () => {
       window.removeEventListener('badge-update', handleBadgeUpdate as EventListener)
+      window.removeEventListener('badges-refresh', handleRefreshBadges)
+      window.removeEventListener('notifications-updated', handleRefreshBadges)
+      window.removeEventListener('notifications-marked-all-read', handleRefreshBadges)
     }
-  }, [])
+  }, [user, token, enableFetch, fetchBadges])
 
   // ============================================
   // UPDATE HELPERS

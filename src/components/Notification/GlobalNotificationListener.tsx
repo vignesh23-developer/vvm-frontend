@@ -94,8 +94,10 @@ export default function GlobalNotificationListener() {
           // Add to active toasts queue
           activeToastsRef.current.push(toastId)
 
-          // Refetch unread count from backend (not manual update)
+          // Refetch unread count from backend and notify listeners (NotificationBadge, NotificationPopup, useBadges)
           fetchUnreadCountRef.current()
+          window.dispatchEvent(new CustomEvent('notifications-updated'))
+          window.dispatchEvent(new CustomEvent('badges-refresh'))
         }
       },
       'notification',

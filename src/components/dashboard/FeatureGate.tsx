@@ -10,6 +10,7 @@ type FeatureGateProps = {
   title?: string
   description?: string
   upgradeHref?: string
+  showUpgradeButton?: boolean
   children: ReactNode
   className?: string
 }
@@ -19,6 +20,7 @@ export default function FeatureGate({
   title = 'Upgrade required',
   description = 'This feature is not available on your current plan.',
   upgradeHref = '/pricing',
+  showUpgradeButton = true,
   children,
   className = '',
 }: FeatureGateProps) {
@@ -27,7 +29,7 @@ export default function FeatureGate({
       <div
         className={
           locked
-            ? 'pointer-events-none select-none opacity-50 grayscale'
+            ? 'pointer-events-none select-none blur-[3px] opacity-60 grayscale'
             : ''
         }
         aria-disabled={locked}
@@ -57,14 +59,16 @@ export default function FeatureGate({
                   {description}
                 </p>
 
-                <div className="mt-3">
-                  <Link
-                    href={upgradeHref}
-                    className="inline-flex items-center justify-center rounded-xl bg-[#2a1407] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#3b1804] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600"
-                  >
-                    Upgrade plan
-                  </Link>
-                </div>
+                {showUpgradeButton && (
+                  <div className="mt-3">
+                    <Link
+                      href={upgradeHref}
+                      className="inline-flex items-center justify-center rounded-xl bg-[#2a1407] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#3b1804] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600"
+                    >
+                      Upgrade plan
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           </div>
