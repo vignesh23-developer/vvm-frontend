@@ -32,8 +32,8 @@ const EnquiryFormCard = ({
   handleSubmit,
   defaultValues,
 }: EnquiryFormModalProps) => {
-  const [disclaimerViewed, setDisclaimerViewed] = useState(false)
   const [consentChecked, setConsentChecked] = useState(false)
+
 
   const initialValues: EnquiryFormValues = {
     entity_type: entityType || '',
@@ -110,7 +110,7 @@ const EnquiryFormCard = ({
             initialValues={initialValues}
             validationSchema={EnquiryFormValidation}
             onSubmit={(values, formikHelpers) => {
-              if (!consentChecked || !disclaimerViewed) return
+              if (!consentChecked) return
               return handleSubmit(values, formikHelpers)
             }}
           >
