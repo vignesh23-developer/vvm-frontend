@@ -202,7 +202,9 @@ const PropertiesListPage = () => {
       .map((item: any) => (typeof item === 'string' ? item : item?.district))
       .filter((v: unknown): v is string => typeof v === 'string' && v.trim().length > 0)
 
-    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b))
+    return Array.from(new Set(names))
+      .filter(district => district.trim().toLowerCase() !== 'tiruvallur')
+      .sort((a, b) => a.localeCompare(b))
   }, [districtSummaryResponse])
 
   // One-time hydration from URL params (supports deep links)

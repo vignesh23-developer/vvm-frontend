@@ -3,6 +3,7 @@ export interface AdsDto {
   title: string
   description: string
   category_id: string
+  other_category?: string
   is_negotiable: boolean
   status: 'AVAILABLE' | 'SOLD' | 'RESERVED' | string
   is_published: boolean
