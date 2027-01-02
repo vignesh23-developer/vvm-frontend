@@ -17,6 +17,7 @@ import useAgentCompanyProfile from '@/app/(buyer)/(site)/agents-list/(hooks)/use
 const HIDDEN_AGENT_NAMES = [
   'Vigneshwaran SK',
   'Revathy Loganathan',
+  'Saravanan Ai Dev',
 ]
 
 const normalizeAgentName = (value: unknown) =>
