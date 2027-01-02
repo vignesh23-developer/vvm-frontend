@@ -63,8 +63,6 @@ const AdsImages = forwardRef<UploadImagesRef, Step5UploadImagesProps>(
     const [ispending, startTransition] = useTransition()
     const [isSubmitted, setIsSubmitted] = useState(false)
     const [isGeneratingAI, setIsGeneratingAI] = useState(false)
-    const [showBusinessDisclaimer, setShowBusinessDisclaimer] = useState(false)
-    const [disclaimerViewed, setDisclaimerViewed] = useState(false)
     const [businessAcknowledged, setBusinessAcknowledged] = useState(false)
 
     const [generatedImage, setGeneratedImage] = useState<{
@@ -602,7 +600,7 @@ const AdsImages = forwardRef<UploadImagesRef, Step5UploadImagesProps>(
 
     const handleUploadAll = () => {
       if (!businessAcknowledged) {
-        toast.error('Please read and acknowledge the disclaimer before continuing.')
+        toast.error('Please acknowledge before continuing.')
         return
       }
 
@@ -1086,119 +1084,32 @@ const AdsImages = forwardRef<UploadImagesRef, Step5UploadImagesProps>(
             </div>
           )}
         </div>
-        {/* Business Disclaimer Acknowledgement */}
-        <div className="mt-8 rounded-xl border border-blue-200 bg-blue-50 p-5">
-          <div className="flex items-start gap-3">
+
+        {/* Business Acknowledgement */}
+        <div className="mt-8">
+          <label
+            htmlFor="business-acknowledgement"
+            className="flex items-center gap-3 cursor-pointer w-fit"
+          >
             <input
-              id="business-disclaimer-checkbox"
+              id="business-acknowledgement"
               type="checkbox"
               checked={businessAcknowledged}
-              disabled={!disclaimerViewed}
               onChange={e => {
                 const checked = e.target.checked
                 setBusinessAcknowledged(checked)
                 onAcknowledgementChange(checked)
               }}
-              className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed"
+              className="h-5 w-5 rounded border-gray-300 text-[#2a1407] focus:ring-2 focus:ring-[#2a1407] cursor-pointer"
             />
 
-            <div className="text-sm leading-6">
-              <span className={disclaimerViewed ? 'text-gray-800' : 'text-gray-500'}>
-                I acknowledge that Vaazhga Valamudan is only a platform for
-                advertising my business, products, and services and has no
-                direct involvement or responsibility for my listings.
-              </span>
-
-              {' '}
-
-              <button
-                type="button"
-                onClick={() => setShowBusinessDisclaimer(true)}
-                className="font-semibold text-blue-600 underline hover:text-blue-800"
-              >
-                Read Disclaimer
-              </button>
-            </div>
-          </div>
-
-          {!disclaimerViewed && (
-            <p className="ml-7 mt-2 text-xs text-gray-500">
-              Please read the disclaimer before acknowledging.
-            </p>
-          )}
+            <span className="text-sm font-medium text-gray-700">
+              I acknowledge that Vaazhga Valamudan is only a platform for
+              advertising my business, products, and services and has no
+              direct involvement or responsibility for my listings.
+            </span>
+          </label>
         </div>
-
-        {/* Business Disclaimer Popup */}
-        {showBusinessDisclaimer && (
-          <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="business-disclaimer-title"
-          >
-            <div className="relative w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
-              <button
-                type="button"
-                onClick={() => setShowBusinessDisclaimer(false)}
-                className="absolute right-4 top-4 rounded-full p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
-                aria-label="Close disclaimer"
-              >
-                <X size={20} />
-              </button>
-
-              <h3
-                id="business-disclaimer-title"
-                className="mb-4 text-lg font-bold text-gray-900"
-              >
-                Business Advertising Disclaimer
-              </h3>
-
-              <div className="rounded-lg border border-blue-100 bg-blue-50 p-4">
-                <p className="text-sm leading-7 text-gray-800">
-                  Vaazhga Valamudan is only a platform for advertising your
-                  business, products, and services. The platform has no direct
-                  involvement or responsibility for your listings.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setDisclaimerViewed(true)
-                  setShowBusinessDisclaimer(false)
-                }}
-                className="mt-5 w-full rounded-lg bg-[#2a1407] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#641717]"
-              >
-                I Acknowledge
-              </button>
-            </div>
-          </div>
-        )}
-        {/* Video Modal */}
-        {previewVideoUrl && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="relative w-full max-w-4xl bg-black rounded-2xl overflow-hidden shadow-2xl border border-gray-800">
-              <button
-                onClick={() => setPreviewVideoUrl(null)}
-                className="absolute top-4 right-4 z-10 p-2 bg-black/50 hover:bg-white/10 text-white rounded-full transition-colors"
-              >
-                <X size={24} />
-              </button>
-              <div className="aspect-video w-full">
-                {previewVideoUrl.startsWith('blob:') ? (
-                  <video src={previewVideoUrl} className="w-full h-full" controls autoPlay />
-                ) : (
-                  <iframe
-                    src={`https://www.youtube.com/embed/${previewVideoUrl}?autoplay=1`}
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  ></iframe>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     )
   },

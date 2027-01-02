@@ -126,6 +126,19 @@ export default function Step6ReviewSubmit({ listingData, onSubmit, formik, prope
 
           <div className="space-y-3 mb-6">
             <div className="flex items-start">
+            <span className="text-blue-700 mr-2 mt-0.5">•</span>
+            <span className="text-blue-700 text-sm">
+              I am using Vaazhga Valamudan solely to showcase this property.
+              Vaazhga Valamudan has no ownership, involvement, or legal
+              responsibility concerning this property. I accept full
+              responsibility for any legal issues or disputes related
+              to this property.
+            </span>
+            </div>
+          </div>
+
+          <div className="space-y-3 mb-6">
+            <div className="flex items-start">
               <span className="text-blue-700 mr-2 mt-0.5">•</span>
               <span className="text-blue-700 text-sm">Your listing will be reviewed within 24 hours</span>
             </div>
@@ -164,68 +177,12 @@ export default function Step6ReviewSubmit({ listingData, onSubmit, formik, prope
 
             <label
               htmlFor="terms-checkbox"
-              className="ml-3 text-sm text-gray-700"
+              className="ml-3 text-sm text-gray-700 cursor-pointer"
             >
-              I agree to the{' '}
-              <button
-                type="button"
-                onClick={() => setShowPropertyDisclaimer(true)}
-                className="font-medium text-blue-600 underline hover:text-blue-800"
-              >
-                Terms and Conditions
-              </button>
+              I agree to the terms and conditions
             </label>
           </div>
         </div>
-
-        {/* Property Disclaimer Popup */}
-        {showPropertyDisclaimer && (
-          <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="property-disclaimer-title"
-          >
-            <div className="relative w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
-
-              <button
-                type="button"
-                onClick={() => setShowPropertyDisclaimer(false)}
-                className="absolute right-4 top-4 rounded-full p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
-                aria-label="Close disclaimer"
-              >
-                ✕
-              </button>
-
-              <h3
-                id="property-disclaimer-title"
-                className="mb-4 text-lg font-bold text-gray-900"
-              >
-                Disclaimer
-              </h3>
-
-              <div className="rounded-lg border border-blue-100 bg-blue-50 p-4">
-                <p className="text-sm leading-7 text-gray-800">
-                  I agree to the terms and conditions and I confirm that I am
-                  using Vaazhga Valamudan solely to showcase this property.
-                  Vaazhga Valamudan has no ownership, involvement, or legal
-                  responsibility concerning this property. I accept full
-                  responsibility for any legal issues or disputes related
-                  to this property.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowPropertyDisclaimer(false)}
-                className="mt-5 w-full rounded-lg bg-[#2a1407] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#641717]"
-              >
-                Close
-              </button>
-
-            </div>
-          </div>
-        )}
 
         <div className="mt-8">
           <button

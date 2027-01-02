@@ -9,6 +9,7 @@ export interface AdsCreationFormValues {
   title: string
   description: string
   category_id: string
+  other_category: string
   is_negotiable: boolean
   status: string
   is_published: boolean

@@ -6,6 +6,10 @@ import { Formik, Form, FormikHelpers } from 'formik'
 import * as Yup from 'yup'
 import toast from 'react-hot-toast'
 import { usePathname, useRouter } from 'next/navigation'
+import {
+  useAdsCategories,
+  type AdsCategoryDto,
+} from '../(hooks)/useAdsCategories'
 
 // Step components
 import Step1BasicDetails from '../(views)/BasicDetails'
@@ -27,6 +31,12 @@ interface AdsFormProps {
 
 export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
   const router = useRouter()
+  const { categories } = useAdsCategories()
+
+  const otherCategory_Id = (categories ?? []).find(
+    (category: AdsCategoryDto) =>
+      category.name?.trim().toLowerCase() === 'other'
+  )?.id
   const pathname = usePathname()
   const { user, token, loading: authLoading } = useAuth()
   const [currentStep, setCurrentStep] = useState(1)
@@ -125,6 +135,7 @@ export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
     title: '',
     description: '',
     category_id: '',
+    other_category: '',
     is_negotiable: false,
     status: 'AVAILABLE',
     is_published: false,
@@ -157,6 +168,15 @@ export default function AdsForm({ mode, initialData, adId }: AdsFormProps) {
       title: Yup.string().trim().required('Title is required'),
       description: Yup.string().trim().required('Description is required'),
       category_id: Yup.string().required('Category is required'),
+      other_category: Yup.string().when('category_id', {
+        is: (categoryId: string) =>
+          categoryId === otherCategory_Id,
+        then: schema =>
+          schema.trim()
+            .required('Please enter your custom category')
+            .max(200, 'Category must not exceed 200 characters'),
+        otherwise: schema => schema.notRequired(),
+      }),
     }),
 
     2: Yup.object().shape({

@@ -32,7 +32,6 @@ const EnquiryFormCard = ({
   handleSubmit,
   defaultValues,
 }: EnquiryFormModalProps) => {
-  const [showDisclaimer, setShowDisclaimer] = useState(false)
   const [disclaimerViewed, setDisclaimerViewed] = useState(false)
   const [consentChecked, setConsentChecked] = useState(false)
 
@@ -166,48 +165,31 @@ const EnquiryFormCard = ({
 
                 {/* Consent */}
                 <div className="rounded-lg border border-yellow-200 bg-white p-3">
-                  <div className="flex items-start gap-2.5">
+                  <label
+                    htmlFor="enquiry-consent"
+                    className="flex items-start gap-2.5 cursor-pointer"
+                  >
                     <input
                       id="enquiry-consent"
                       type="checkbox"
                       checked={consentChecked}
-                      disabled={!disclaimerViewed}
                       onChange={(e) => setConsentChecked(e.target.checked)}
-                      className="mt-1 h-4 w-4 flex-shrink-0 cursor-pointer accent-yellow-600 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-1 h-4 w-4 flex-shrink-0 cursor-pointer accent-yellow-600"
                     />
 
-                    <div className="flex-1">
-                      <button
-                        type="button"
-                        onClick={() => setShowDisclaimer(true)}
-                        className="text-left text-sm font-medium text-black transition-colors hover:text-blue-600 hover:underline"
-                      >
-                        {CONSENT_TEXT}
-                      </button>
-
-                      {!disclaimerViewed && (
-                        <p className="mt-1 text-xs text-gray-500">
-                          Please read the disclaimer before giving consent.
-                        </p>
-                      )}
-
-                      {disclaimerViewed && (
-                        <p className="mt-1 text-xs text-green-700">
-                          You can now provide your consent.
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                    <span className="flex-1 text-sm text-gray-700">
+                      I consent to sharing my email address and contact number with the
+                      property owner or agent for further communication.
+                    </span>
+                  </label>
                 </div>
 
                 {/* Connect */}
                 <div className="pt-2">
                   <Button
                     type="submit"
-                    disabled={
-                      isSubmitting || !consentChecked || !disclaimerViewed
-                    }
-                    onClick={() => {}}
+                    disabled={isSubmitting || !consentChecked}
+                    onClick={() => { }}
                     className="w-full rounded-md bg-[#2a1407] px-4 py-2 text-white hover:bg-[#2a1407] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {isSubmitting ? 'Connecting...' : 'Connect'}
@@ -215,7 +197,7 @@ const EnquiryFormCard = ({
 
                   {!consentChecked && (
                     <p className="mt-2 text-center text-xs text-gray-500">
-                      Read the disclaimer and accept the consent to connect.
+                      Please accept the consent to connect.
                     </p>
                   )}
                 </div>
@@ -224,55 +206,6 @@ const EnquiryFormCard = ({
           </Formik>
         </div>
       </motion.div>
-
-      {/* Disclaimer Popup */}
-      {showDisclaimer && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="enquiry-disclaimer-title"
-        >
-          <div className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setShowDisclaimer(false)}
-              className="absolute right-4 top-4 rounded-full p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-black"
-              aria-label="Close disclaimer"
-            >
-              <X size={20} />
-            </button>
-
-            <div className="mb-4 flex items-center gap-2">
-              <Shield className="text-yellow-600" size={23} />
-
-              <h3
-                id="enquiry-disclaimer-title"
-                className="text-lg font-bold text-gray-900"
-              >
-                Disclaimer
-              </h3>
-            </div>
-
-            <p className="text-sm leading-7 text-gray-700">
-              Vaazhga Valamudan is a property listing platform. Buyers are
-              responsible for independently verifying ownership, documents,
-              and approvals before any transaction.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => {
-                setDisclaimerViewed(true)
-                setShowDisclaimer(false)
-              }}
-              className="mt-6 w-full rounded-lg bg-[#2a1407] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#641717]"
-            >
-              I Have Read the Disclaimer
-            </button>
-          </div>
-        </div>
-      )}
     </>
   )
 }
